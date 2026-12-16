@@ -11,6 +11,7 @@ import UsefulLinks from './pages/UsefulLinks'
 import DataIndex from './pages/DataIndex'
 import DownloadsPage from './pages/DownloadsPage'
 import ExpressionPage from './pages/ExpressionPage'
+import ConvertPage from './pages/ConvertPage'
 import QTLPage from './pages/QTLPage'
 import MultiTraitQTLPage from './pages/MultiTraitQTLPage'
 import MetaQTLPage from './pages/MetaQTLPage'
@@ -36,6 +37,7 @@ export default function App() {
         <Route path="/data" element={<DataIndex />} />
         <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/expression" element={<ExpressionPage />} />
+        <Route path="/convert" element={<ConvertPage />} />
         <Route path="/data/qtl" element={<QTLPage />} />
         <Route path="/data/multi-trait" element={<MultiTraitQTLPage />} />
         <Route path="/data/metaqtl" element={<MetaQTLPage />} />

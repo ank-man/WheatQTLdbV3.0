@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Database, GitBranch, Network, Dna, Map as MapIcon, Layers, BookOpen, BarChart3 } from 'lucide-react'
+import { Database, GitBranch, Network, Dna, Map as MapIcon, Layers, BookOpen, BarChart3, ArrowRightLeft } from 'lucide-react'
 import PageHero from '../components/PageHero'
 
 const items = [
@@ -9,6 +9,7 @@ const items = [
   { to: '/data/epistatic', icon: Network, title: 'Epistatic QTL', desc: 'QTL × QTL interactions.' },
   { to: '/data/candidate-genes', icon: Dna, title: 'Candidate Genes', desc: 'Genes underlying QTL regions.' },
   { to: '/expression', icon: BarChart3, title: 'Gene expression', desc: 'Expression of wheat genes in 32 tissues across development, by gene or for the genes in a QTL interval.' },
+  { to: '/convert', icon: ArrowRightLeft, title: 'Assembly conversion', desc: 'Convert positions and QTL intervals between IWGSC RefSeq v1.0 and v2.1 using whole-chromosome alignment blocks.' },
   { to: '/map', icon: MapIcon, title: 'Genome Map', desc: 'Ideogram, circos and linkage (cM) views of QTLs and MetaQTLs.' },
   { to: '/data/linkage-maps', icon: GitBranch, title: 'Linkage maps', desc: 'Marker-order genetic maps from the published literature.' },
   { to: '/publications', icon: BookOpen, title: 'Publications', desc: 'Every source study, with the records it contributed.' },

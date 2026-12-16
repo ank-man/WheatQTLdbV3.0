@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import ExpressionHeatmap from '../components/ExpressionHeatmap'
 import GenePriorityTable from '../components/GenePriorityTable'
+import { convertInterval, ensureChain, liftoverManifest } from '../lib/liftover'
 import {
   CandidateIndex, ExprMeta, GeneExpr, MAX_REGION_BP, candidateGenes, candidateIndex, candidateTraits,
   exprMeta, findGenes, genesIn, parseRegion, regionText,
@@ -27,6 +28,13 @@ export default function ExpressionPage() {
   const label = params.get('label') ?? ''
   const candTrait = params.get('candidates') ?? ''
   const traitParam = params.get('trait') ?? ''
+  const reportedCg = params.get('cg') ?? ''
+  const asm = params.get('asm') ?? 'IWGSC RefSeq v1.0'
+  const [asmOptions, setAsmOptions] = useState<string[]>([])
+  const [converted, setConverted] = useState<string | null>(null)
+  useEffect(() => {
+    liftoverManifest().then((m) => setAsmOptions(m ? m.pairs.filter((p) => p.to === 'IWGSC RefSeq v1.0').map((p) => p.from) : []))
+  }, [])
   const [view, setView] = useState<'ranked' | 'heatmap'>('ranked')
   const [cidx, setCidx] = useState<CandidateIndex | null>(null)
   const [text, setText] = useState(region || geneParam)
@@ -53,8 +61,16 @@ export default function ExpressionPage() {
         const g = await candidateGenes(candTrait === 'all' ? undefined : candTrait)
         if (live) setGenes(g)
       } else if (region) {
-        const r = parseRegion(region)
+        let r = parseRegion(region)
         if (!r) throw new Error(`"${region}" is not a region. Write it as 1A:100000000-105000000 or 1A:100-105 Mb.`)
+        setConverted(null)
+        if (asm !== 'IWGSC RefSeq v1.0') {
+          if (!(await ensureChain(asm, 'IWGSC RefSeq v1.0'))) throw new Error(`No correspondence published for ${asm} → IWGSC RefSeq v1.0.`)
+          const c = convertInterval(r.chr, r.start, r.end, asm, 'IWGSC RefSeq v1.0')
+          if (!c.ok) throw new Error(`Could not convert the interval from ${asm}: ${c.reason}`)
+          r = { chr: c.chromosome, start: c.start, end: c.end }
+          if (live) setConverted(`${asm} ${region} → RefSeq v1.0 ${r.chr}:${r.start.toLocaleString()}-${r.end.toLocaleString()}${c.note ? ` (${c.note})` : ''}`)
+        }
         if (r.end - r.start > MAX_REGION_BP) throw new Error(`The interval is ${((r.end - r.start) / 1e6).toFixed(1)} Mb. Intervals wider than ${MAX_REGION_BP / 1e6} Mb hold too many genes to point to candidates; narrow it down.`)
         const g = await genesIn(r.chr, r.start, r.end)
         if (live) setGenes(g)
@@ -72,7 +88,7 @@ export default function ExpressionPage() {
     }
     run().catch((e) => live && setError(e.message ?? String(e))).finally(() => live && setLoading(false))
     return () => { live = false }
-  }, [region, geneParam, candTrait])
+  }, [region, geneParam, candTrait, asm])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -128,9 +144,21 @@ export default function ExpressionPage() {
         </div>
       )}
 
+      {r && asmOptions.length > 0 && (
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm">
+          <label htmlFor="asm">These coordinates are on</label>
+          <select id="asm" className="input w-auto py-1" value={asm}
+            onChange={(e) => { const n = new URLSearchParams(params); if (e.target.value === 'IWGSC RefSeq v1.0') n.delete('asm'); else n.set('asm', e.target.value); setParams(n) }}>
+            <option>IWGSC RefSeq v1.0</option>
+            {asmOptions.map((a) => <option key={a}>{a}</option>)}
+          </select>
+          {converted && <span className="text-green-800">Converted: {converted}</span>}
+          <Link className="text-xs underline" to="/convert">Assembly conversion</Link>
+        </div>
+      )}
       {r && (
         <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-          <strong>{label || 'Region'}</strong> · {r.chr}:{(r.start / 1e6).toFixed(2)}–{(r.end / 1e6).toFixed(2)} Mb on IWGSC RefSeq v1.0.
+          <strong>{label || 'Region'}</strong> · {r.chr}:{(r.start / 1e6).toFixed(2)}–{(r.end / 1e6).toFixed(2)} Mb on {asm}{asm !== 'IWGSC RefSeq v1.0' ? ', converted to RefSeq v1.0 for the gene list' : ''}.
           QTL positions are taken as published. Most studies since 2018 report RefSeq v1.0 coordinates, but some use
           another assembly (v2.1, or CS42 for older work), where the same numbers point elsewhere. Check the source
           study's assembly before naming a candidate gene.
@@ -154,7 +182,7 @@ export default function ExpressionPage() {
             </div>
             {view === 'ranked'
               ? <GenePriorityTable key={`${region}|${geneParam}|${candTrait}|${traitParam}`} genes={genes} meta={meta} candidates={cidx?.genes}
-                  trait={traitParam || undefined}
+                  trait={traitParam || undefined} reported={reportedCg} reportedLabel={label}
                   filename={`wheatqtldb_ranked_genes_${r ? regionText(r).replace(/[:]/g, '_') : candTrait ? candTrait.replace(/\W+/g, '_') : 'genes'}.csv`} />
               : <ExpressionHeatmap key={`${region}|${geneParam}|${candTrait}`} genes={genes} meta={meta} notes={notes}
                   candidates={cidx?.genes} initialShow={candTrait ? 'all' : 'expressed'}

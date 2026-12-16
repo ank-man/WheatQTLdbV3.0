@@ -70,3 +70,52 @@ export function evidence(g: GeneExpr, meta: ExprMeta, tissues: string[], keyword
   const candidate = !!cand?.length
   return { expressed, preferential, annotation, candidate, score: +expressed + +preferential + +annotation + +candidate, tissueTPM: Math.round(inT * 10) / 10 }
 }
+
+// Words that say nothing about which protein it is: a reported candidate
+// described only by these ("catalytic domain") would match half the genome.
+const GENERIC = new Set(['domain', 'domains', 'protein', 'proteins', 'family', 'catalytic', 'containing', 'like', 'putative',
+  'superfamily', 'subunit', 'type', 'related', 'predicted', 'probable', 'uncharacterized', 'function', 'unknown', 'of', 'and',
+  'the', 'in', 'with', 'gene', 'genes', 'repeat', 'region', 'terminal', 'n-terminal', 'c-terminal', 'motif', 'binding', 'site'])
+
+const MAX_TIED = 4
+/** Descriptions that matched too many genes equally (text -> number of genes), for the page to explain. */
+export const ambiguous = new Map<string, number>()
+
+const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !GENERIC.has(w))
+
+/**
+ * The candidate gene(s) reported by the study for THIS QTL, matched to the
+ * genes of the interval. A gene id matches exactly. A description ("malectin-like
+ * domain; leucine-rich repeat") matches a gene when every distinctive word of one
+ * of its terms occurs in the gene's UniProt name, InterPro domains or GO process.
+ * Only genes with the most matching terms are kept, so a long description does
+ * not mark every kinase in the interval.
+ */
+export function matchReported(reported: string, genes: GeneExpr[], annot: Map<string, Annotation>): Map<string, string[]> {
+  const out = new Map<string, string[]>()
+  const text = reported.trim()
+  if (!text) return out
+  const ids = new Set((text.match(/TraesCS[1-7ABDU]+0[12]G\d{6}/gi) ?? []).map((x) => x.toUpperCase().replace(/01G/, '02G')))
+  genes.forEach((g) => { if (ids.has(g.id.toUpperCase())) out.set(g.id, ['gene id named by the study']) })
+  const terms = text.split(/[;,|]|\band\b/i).map((t) => t.trim())
+    .filter((t) => t && !/^TraesCS/i.test(t)).map((t) => ({ t, w: words(t) })).filter((x) => x.w.length > 0)
+  if (!terms.length) return out
+  const hits = new Map<string, string[]>()
+  genes.forEach((g) => {
+    const a = annot.get(g.id)
+    if (!a) return
+    const hay = ` ${words(`${a.name} ${a.symbol} ${a.domains} ${a.go}`).join(' ')} `
+    const m = terms.filter((x) => x.w.every((w) => hay.includes(` ${w} `))).map((x) => x.t)
+    if (m.length) hits.set(g.id, m)
+  })
+  // A term shared by many genes of the interval says little; weight each term by 1 / (genes it matches).
+  const freq = new Map<string, number>()
+  hits.forEach((m) => m.forEach((t) => freq.set(t, (freq.get(t) ?? 0) + 1)))
+  const score = (m: string[]) => m.reduce((s, t) => s + 1 / (freq.get(t) ?? 1), 0)
+  const top = Math.max(0, ...Array.from(hits.values()).map(score))
+  const best = Array.from(hits.entries()).filter(([, m]) => score(m) >= top - 1e-9)
+  // Five or more genes tied: the description does not single out a gene, so none is marked.
+  if (best.length <= MAX_TIED) best.forEach(([id, m]) => { if (!out.has(id)) out.set(id, m) })
+  else ambiguous.set(text, best.length)
+  return out
+}

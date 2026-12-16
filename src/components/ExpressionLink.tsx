@@ -19,15 +19,17 @@ function loadCounts(): Promise<Counts> {
  * scripts/build_interval_counts.py). Shown only for a base-pair or Mb interval
  * up to 30 Mb that fits on the chromosome; cM positions get a dash.
  */
-export default function ExpressionLink({ id, chromosome, label, trait, fields }: {
+export default function ExpressionLink({ id, chromosome, label, trait, fields, candidate }: {
   id?: string; chromosome?: string; label: string; trait?: string; fields: (string | undefined)[]
+  /** The record's own candidate-gene text, matched to the interval's genes on the next page. */
+  candidate?: string
 }) {
   const [c, setC] = useState<Counts | null>(counts)
   useEffect(() => { if (!counts) loadCounts().then(setC) }, [])
   const r = recordRegion(chromosome, ...fields)
   if (!r) return <span className="text-wheat-300" aria-label="no physical interval">—</span>
   const v = id ? c?.[id] : undefined
-  const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}${trait ? `&trait=${encodeURIComponent(trait)}` : ''}`
+  const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}${trait ? `&trait=${encodeURIComponent(trait)}` : ''}${candidate?.trim() ? `&cg=${encodeURIComponent(candidate.trim().slice(0, 600))}` : ''}`
   return (
     <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"
       title={`Ranked genes and expression in ${r.chr}:${(r.start / 1e6).toFixed(2)}–${(r.end / 1e6).toFixed(2)} Mb${v ? `: ${v[0]} genes, ${v[1]} expressed, ${v[2]} reported candidates` : ''}`}>

@@ -99,6 +99,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             { to: '/search', label: 'Advanced search' },
             { to: '/downloads', label: 'Downloads' },
             { to: '/expression', label: 'Gene expression' },
+            { to: '/convert', label: 'Assembly conversion' },
             { to: '/statistics', label: 'Statistics' },
             { to: '/map', label: 'Genome map' },
             { to: '/links', label: 'Related resources' },

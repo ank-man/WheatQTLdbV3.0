@@ -180,3 +180,58 @@ export function recordAssembly(record: { assembly?: string | null }): Assembly |
 }
 
 export { ASSEMBLIES, DEFAULT_ASSEMBLY, assemblyFor, lengthDelta }
+
+/** What public/data/liftover/manifest.json lists (scripts/liftover/build_liftover.py). */
+export type LiftoverManifest = {
+  pairs: { from: string; to: string; file: string }[]
+  method: string
+  stats: Record<string, { blocks: number; cov_v10: number; cov_v21: number }>
+}
+
+let manifestP: Promise<LiftoverManifest | null> | null = null
+export function liftoverManifest(): Promise<LiftoverManifest | null> {
+  manifestP ??= fetch(`${import.meta.env.BASE_URL}data/liftover/manifest.json`)
+    .then((r) => (r.ok ? r.json() : null)).catch(() => null)
+  return manifestP
+}
+
+const loading = new Map<string, Promise<boolean>>()
+/** Fetch and register the correspondence for one direction; false if none is published. */
+export async function ensureChain(from: string, to: string): Promise<boolean> {
+  if (from === to || hasChain(from, to)) return true
+  const key = chainKey(from, to)
+  if (!loading.has(key)) {
+    loading.set(key, (async () => {
+      const m = await liftoverManifest()
+      const pair = m?.pairs.find((p) => p.from === from && p.to === to)
+      if (!pair) return false
+      const r = await fetch(`${import.meta.env.BASE_URL}data/liftover/${pair.file}`)
+      if (!r.ok) return false
+      return loadChain(from, to, await r.text()) > 0
+    })().catch(() => false))
+  }
+  return loading.get(key)!
+}
+
+export type IntervalConversion =
+  | { ok: true; chromosome: string; start: number; end: number; note?: string }
+  | { ok: false; reason: string }
+
+/**
+ * Convert an interval end by end. Accepted when both ends convert; a reversed
+ * block swaps the ends, so the result is re-ordered. An interval whose
+ * converted length differs from the original by more than 20% is flagged,
+ * because it then spans a rearrangement between the assemblies.
+ */
+export function convertInterval(chromosome: string, start: number, end: number, from: string, to: string): IntervalConversion {
+  const a = convert(chromosome, start, from, to)
+  const b = convert(chromosome, end, from, to)
+  if (!a.ok) return { ok: false, reason: `start: ${a.reason}` }
+  if (!b.ok) return { ok: false, reason: `end: ${b.reason}` }
+  const s = Math.min(a.position, b.position), e = Math.max(a.position, b.position)
+  const before = Math.max(1, end - start), after = e - s
+  const note = end > start && Math.abs(after - before) / before > 0.2
+    ? `length changed from ${(before / 1e6).toFixed(2)} to ${(after / 1e6).toFixed(2)} Mb: the interval spans a rearrangement between the assemblies`
+    : undefined
+  return { ok: true, chromosome, start: s, end: e, note }
+}
