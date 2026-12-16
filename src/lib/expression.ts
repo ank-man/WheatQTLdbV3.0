@@ -188,3 +188,10 @@ export function candidateTraits(idx: CandidateIndex): [string, number][] {
   })))
   return Array.from(m.entries()).map(([t, s]) => [t, s.size] as [string, number]).sort((a, b) => b[1] - a[1])
 }
+
+/** UniProt-based annotation of the genes on one chromosome (scripts/build_gene_annotation.py). */
+export async function annotationOn(chr: string): Promise<Map<string, import('./prioritize').Annotation>> {
+  const rows = await getJSON<Record<string, [string, string, string, string, number, string]>>(`annot/${chr}.json`)
+  return new Map(Object.entries(rows).map(([id, [name, symbol, domains, go, rev, acc]]) =>
+    [id, { name, symbol, domains, go, reviewed: rev === 1, acc }]))
+}

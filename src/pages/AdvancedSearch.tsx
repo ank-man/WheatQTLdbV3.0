@@ -90,7 +90,7 @@ const columns: ColumnDef<Row, any>[] = [
   },  {
     id: 'expression',
     header: () => <GlossaryHeader label="Expression" term="expression" />,
-    cell: ({ row }) => <ExpressionLink chromosome={row.original.chromosome} label={row.original.qtl_name || row.original.parameter || 'QTL'}
+    cell: ({ row }) => <ExpressionLink id={row.original.id} chromosome={row.original.chromosome} trait={normalizeTrait(row.original)} label={row.original.qtl_name || row.original.parameter || 'QTL'}
       fields={[row.original.position_interval, row.original.associated_markers]} />,
   },
 
@@ -258,14 +258,23 @@ export default function AdvancedSearch() {
   // The same free text, chromosome and subgenome, applied to the other datasets.
   const chrOk = (c?: string) =>
     (!f.chromosome || c === f.chromosome) && (!f.subgenome || String(c ?? '').toUpperCase().endsWith(f.subgenome))
-  const traitOk = (t?: string) => !f.trait || String(t ?? '').toLowerCase().includes(f.trait.toLowerCase().split(' ')[0])
+  // The same trait classification as the QTL/MTA tab, so a Trait / Trait class
+  // filter selects the same kind of record in every dataset.
+  const traitOk = (r: { trait?: string; parameter?: string }) => {
+    if (!f.trait && !f.majorClass && !f.subTrait) return true
+    const cat = normalizeTrait(r)
+    if (f.majorClass && majorClassOf(cat) !== f.majorClass) return false
+    if (f.trait && cat !== f.trait) return false
+    if (f.subTrait && (normalizeSubTrait(r) ?? '') !== f.subTrait) return false
+    return true
+  }
 
   const epiRows = useMemo(() => {
-    if (!f.q.trim() || intent.gene) return [] as EpistaticRecord[]
+    if (intent.gene) return [] as EpistaticRecord[]
     return epi.data.filter((r) => {
       if (!speciesMatches(r.species, f.species)) return false
       if (!(chrOk(r.chromosome1) || chrOk(r.chromosome2))) return false
-      if (!traitOk(r.trait)) return false
+      if (!traitOk(r)) return false
       if (intent.pair) {
         const a = blobOf(r.qtl1, r.markers1, r.chromosome1), b = blobOf(r.qtl2, r.markers2, r.chromosome2)
         const [x, y] = intent.pair
@@ -277,15 +286,15 @@ export default function AdvancedSearch() {
   }, [epi.data, f, intent])
 
   const metaRows = useMemo(() => {
-    if (!intent.text || intent.epistatic || intent.gene) return [] as MetaQTLRecord[]
-    return meta.data.filter((r) => speciesMatches(r.species, f.species) && chrOk(r.chromosome) && traitOk(r.trait) &&
-      blobOf(r.mqtl_name, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference).includes(intent.text))
+    if (intent.epistatic || intent.gene) return [] as MetaQTLRecord[]
+    return meta.data.filter((r) => speciesMatches(r.species, f.species) && chrOk(r.chromosome) && traitOk(r) &&
+      (!intent.text || blobOf(r.mqtl_name, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference).includes(intent.text)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [meta.data, f, intent])
 
   const geneRows = useMemo(() => {
-    if (!f.q.trim() || intent.epistatic) return [] as CandidateGeneRecord[]
-    return genes.data.filter((r) => chrOk(r.chromosome) && traitOk(r.trait) &&
+    if (intent.epistatic) return [] as CandidateGeneRecord[]
+    return genes.data.filter((r) => chrOk(r.chromosome) && traitOk(r) &&
       (!intent.text || blobOf(r.gene, r.trait, r.qtl_name, r.reference).includes(intent.text)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [genes.data, f, intent])
@@ -409,9 +418,10 @@ export default function AdvancedSearch() {
         ) : (
           <>
             <p className="mb-3 text-sm text-wheat-600">
-              {f.q.trim()
-                ? <>The free text, species, chromosome, subgenome and trait filters are applied to this dataset; PVE and the check-boxes apply to QTL/MTA only.{intent.pair && <> Read as a pair: <strong>{intent.pair[0]}</strong> on one side of the interaction and <strong>{intent.pair[1]}</strong> on the other.</>}</>
-                : <>Type a free-text query to search this dataset - for example <em>epistasis</em>, <em>QTL x QTL</em>, <em>QTgw x QTkw</em> or <em>QTL x gene</em>.</>}
+              The free text, species, chromosome, subgenome and trait filters are applied to this dataset; PVE and the
+              check-boxes apply to QTL/MTA only. Interaction queries such as <em>epistasis</em>, <em>QTL x QTL</em>,{' '}
+              <em>QTgw x QTkw</em> or <em>QTL x gene</em> are understood.
+              {intent.pair && <> Read as a pair: <strong>{intent.pair[0]}</strong> on one side of the interaction and <strong>{intent.pair[1]}</strong> on the other.</>}
             </p>
             {tab === 'epistatic' && <DataTable data={epiRows} columns={epistaticColumns} filename="wheatqtldb_search_epistatic.csv" pageSize={50} />}
             {tab === 'metaqtl' && <DataTable data={metaRows} columns={metaColumns} filename="wheatqtldb_search_metaqtl.csv" pageSize={50} />}

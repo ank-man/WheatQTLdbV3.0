@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { Search } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import ExpressionHeatmap from '../components/ExpressionHeatmap'
+import GenePriorityTable from '../components/GenePriorityTable'
 import {
   CandidateIndex, ExprMeta, GeneExpr, MAX_REGION_BP, candidateGenes, candidateIndex, candidateTraits,
   exprMeta, findGenes, genesIn, parseRegion, regionText,
@@ -25,6 +26,8 @@ export default function ExpressionPage() {
   const geneParam = params.get('genes') ?? ''
   const label = params.get('label') ?? ''
   const candTrait = params.get('candidates') ?? ''
+  const traitParam = params.get('trait') ?? ''
+  const [view, setView] = useState<'ranked' | 'heatmap'>('ranked')
   const [cidx, setCidx] = useState<CandidateIndex | null>(null)
   const [text, setText] = useState(region || geneParam)
   const [meta, setMeta] = useState<ExprMeta | null>(null)
@@ -141,11 +144,23 @@ export default function ExpressionPage() {
       {error && <p className="mb-3 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
       {loading && <p className="text-sm text-wheat-600">Loading expression data…</p>}
       {genes && meta && !loading && (
-        genes.length
-          ? <ExpressionHeatmap key={`${region}|${geneParam}|${candTrait}`} genes={genes} meta={meta} notes={notes}
-              candidates={cidx?.genes} initialShow={candTrait ? 'all' : 'expressed'}
-              filename={`wheatqtldb_expression_${r ? regionText(r).replace(/[:]/g, '_') : candTrait ? `candidates_${candTrait.replace(/\W+/g, '_')}` : 'genes'}.csv`} />
-          : <p className="text-sm text-wheat-600">No high-confidence gene found.</p>
+        genes.length ? (
+          <>
+            <div className="mb-3 inline-flex rounded border border-wheat-200 bg-wheat-100 p-1">
+              {([['ranked', 'Ranked genes (prioritisation)'], ['heatmap', 'Expression heatmap']] as const).map(([k, l]) => (
+                <button key={k} onClick={() => setView(k)}
+                  className={`rounded-md px-3 py-1.5 text-sm font-medium ${view === k ? 'bg-white text-wheat-900 shadow-sm' : 'text-wheat-600 hover:text-wheat-900'}`}>{l}</button>
+              ))}
+            </div>
+            {view === 'ranked'
+              ? <GenePriorityTable key={`${region}|${geneParam}|${candTrait}|${traitParam}`} genes={genes} meta={meta} candidates={cidx?.genes}
+                  trait={traitParam || undefined}
+                  filename={`wheatqtldb_ranked_genes_${r ? regionText(r).replace(/[:]/g, '_') : candTrait ? candTrait.replace(/\W+/g, '_') : 'genes'}.csv`} />
+              : <ExpressionHeatmap key={`${region}|${geneParam}|${candTrait}`} genes={genes} meta={meta} notes={notes}
+                  candidates={cidx?.genes} initialShow={candTrait ? 'all' : 'expressed'}
+                  filename={`wheatqtldb_expression_${r ? regionText(r).replace(/[:]/g, '_') : candTrait ? `candidates_${candTrait.replace(/\W+/g, '_')}` : 'genes'}.csv`} />}
+          </>
+        ) : <p className="text-sm text-wheat-600">No high-confidence gene found.</p>
       )}
 
       {meta && (
