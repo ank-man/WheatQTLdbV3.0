@@ -1,20 +1,37 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BarChart3 } from 'lucide-react'
 import { recordRegion, regionText } from '../lib/expression'
 
+type Counts = Record<string, [number, number, number]>
+let counts: Counts | null = null
+let pending: Promise<Counts> | null = null
+function loadCounts(): Promise<Counts> {
+  if (counts) return Promise.resolve(counts)
+  pending ??= fetch(`${import.meta.env.BASE_URL}data/expression/interval_counts.json`)
+    .then((r) => (r.ok ? r.json() : {})).then((j) => (counts = j)).catch(() => (counts = {}))
+  return pending
+}
+
 /**
- * "Genes" link from a QTL / MetaQTL row to the expression heatmap of the genes
- * in its physical interval. Shown only when the record has a base-pair (or Mb)
- * interval no wider than 30 Mb that fits on the chromosome; cM positions get a dash.
+ * "Genes" link from a QTL / MetaQTL row to the ranked genes and expression of
+ * its physical interval, with the number of genes inside (precomputed by
+ * scripts/build_interval_counts.py). Shown only for a base-pair or Mb interval
+ * up to 30 Mb that fits on the chromosome; cM positions get a dash.
  */
-export default function ExpressionLink({ chromosome, label, fields }: { chromosome?: string; label: string; fields: (string | undefined)[] }) {
+export default function ExpressionLink({ id, chromosome, label, trait, fields }: {
+  id?: string; chromosome?: string; label: string; trait?: string; fields: (string | undefined)[]
+}) {
+  const [c, setC] = useState<Counts | null>(counts)
+  useEffect(() => { if (!counts) loadCounts().then(setC) }, [])
   const r = recordRegion(chromosome, ...fields)
   if (!r) return <span className="text-wheat-300" aria-label="no physical interval">—</span>
-  const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}`
+  const v = id ? c?.[id] : undefined
+  const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}${trait ? `&trait=${encodeURIComponent(trait)}` : ''}`
   return (
     <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"
-      title={`Expression of the genes in ${r.chr}:${(r.start / 1e6).toFixed(2)}–${(r.end / 1e6).toFixed(2)} Mb`}>
-      <BarChart3 className="h-3 w-3" /> Genes
+      title={`Ranked genes and expression in ${r.chr}:${(r.start / 1e6).toFixed(2)}–${(r.end / 1e6).toFixed(2)} Mb${v ? `: ${v[0]} genes, ${v[1]} expressed, ${v[2]} reported candidates` : ''}`}>
+      <BarChart3 className="h-3 w-3" /> {v ? <>{v[0].toLocaleString()} genes{v[2] > 0 && <span className="text-amber-700"> · {v[2]} cand.</span>}</> : 'Genes'}
     </Link>
   )
 }

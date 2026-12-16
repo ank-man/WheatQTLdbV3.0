@@ -1,0 +1,11 @@
+{
+ "genes": 104886,
+ "annotated": 92998,
+ "reviewed": 367,
+ "with_interpro": 90546,
+ "sources": [
+  "Ensembl Plants 63 gene-UniProt links",
+  "UniProtKB (organism 4565)",
+  "InterPro entry names"
+ ]
+}
