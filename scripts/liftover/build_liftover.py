@@ -8,7 +8,7 @@ Assemblies (same accession, Chinese Spring, so whole-chromosome alignment is val
 
 Method (as in AmaranthQTLdb scripts/liftover.py):
   each v2.1 chromosome is aligned to the same v1.0 chromosome with minimap2 -x asm5 (chaining, no base-level
-  alignment), keeping primary alignments with MAPQ >= 5 and block length >= 10 kb. Overlapping blocks are resolved
+  alignment) in 500-kb pieces of the v2.1 chromosome, keeping primary alignments with MAPQ >= 5 and block length >= 10 kb. Overlapping blocks are resolved
   greedily, longest first, so that blocks are disjoint on both assemblies. A block is written as
   chromosome srcStart srcEnd dstStart dstEnd (dstStart > dstEnd for a reversed block); positions inside a block are
   placed proportionally (error well under 1 kb on >= 10 kb same-genotype blocks), positions in gaps are not converted.
@@ -23,7 +23,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 G = ROOT / 'data_raw/genomes'
 OUT = ROOT / 'public/data/liftover'
 PQ = pathlib.Path(os.environ.get('PQ', ROOT.parent / 'PolyploidQTLome'))
-THREADS = os.environ.get('THREADS', '6')
+THREADS = os.environ.get('THREADS', '4')
+CHUNK = 500_000
 CHRS = [f'{i}{g}' for i in range(1, 8) for g in 'ABD']
 NCBI = 'https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA'
 ASM = {
@@ -94,7 +95,8 @@ def blocks_from_paf(paf):
         f = line.split('\t')
         if 'tp:A:P' not in line or int(f[11]) < 5:
             continue
-        qs, qe, strand, ts, te = int(f[2]), int(f[3]), f[4], int(f[7]), int(f[8])
+        off = int(f[0]) if f[0].isdigit() else 0   # chunk offset on the v2.1 chromosome
+        qs, qe, strand, ts, te = off + int(f[2]), off + int(f[3]), f[4], int(f[7]), int(f[8])
         if min(qe - qs, te - ts) < 10_000:
             continue
         rows.append((qs, qe, strand, ts, te))
@@ -135,10 +137,21 @@ def main():
         paf = G / f'v21_to_v10.{c}.paf'
         if not paf.exists() or paf.stat().st_size == 0:
             log('align', c)
+            # The query chromosome is cut into 500-kb pieces (name = offset) so that minimap2 never chains
+            # anchors along a whole 800-Mb sequence, which needs far more memory than a laptop has.
+            chunks = G / f'v21.{c}.chunks.fa'
+            seq = ''.join(l.strip() for l in open(q) if not l.startswith('>'))
+            with open(chunks, 'w') as fh:
+                for off in range(0, len(seq), CHUNK):
+                    piece = seq[off:off + CHUNK]
+                    if piece.count('N') < 0.5 * len(piece):
+                        fh.write(f'>{off}\n{piece}\n')
+            del seq
             with open(str(paf) + '.part', 'w') as fh:
-                subprocess.run(['minimap2', '-x', 'asm5', '-t', THREADS, '--secondary=no', str(t), str(q)], stdout=fh,
+                subprocess.run(['minimap2', '-x', 'asm5', '-t', THREADS, '--secondary=no', str(t), str(chunks)], stdout=fh,
                                stderr=subprocess.DEVNULL, check=True)
             os.rename(str(paf) + '.part', paf)
+            chunks.unlink()
         b = blocks_from_paf(paf)
         cov_t = sum(r[4] - r[3] for r in b); cov_q = sum(r[1] - r[0] for r in b)
         tlen = sum(len(l) - 1 for l in open(t) if not l.startswith('>'))

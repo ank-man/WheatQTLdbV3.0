@@ -6,6 +6,7 @@ import GlossaryHeader from '../components/GlossaryHeader'
 import MarkerCell from '../components/MarkerCell'
 import { useCSV } from '../lib/useCSV'
 import { EpistaticRecord } from '../lib/types'
+import { referenceUrl } from '../lib/externalLinks'
 
 export const columns: ColumnDef<EpistaticRecord, any>[] = [
   { accessorKey: 'id', header: 'ID' },
@@ -27,7 +28,7 @@ export const columns: ColumnDef<EpistaticRecord, any>[] = [
     accessorKey: 'reference', header: 'Reference',
     cell: ({ row }) => {
       const r = row.original
-      const url = r.doi && r.doi.startsWith('http') ? r.doi : r.doi ? `https://doi.org/${r.doi}` : null
+      const url = referenceUrl(r.doi, r.reference)
       return url ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference || r.doi}</a> : (r.reference || '')
     },
   },

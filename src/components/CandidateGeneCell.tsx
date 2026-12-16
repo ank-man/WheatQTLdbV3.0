@@ -1,13 +1,13 @@
 import { Link } from 'react-router-dom'
 import { BarChart3, ExternalLink } from 'lucide-react'
 import { chrOfGene } from '../lib/expression'
-import { ensemblGeneUrl, ensemblSearchUrl, geneKind, grainGenesSearchUrl } from '../lib/externalLinks'
+import { ensemblGeneUrl, geneKind, ncbiSearchAllUrl } from '../lib/externalLinks'
 
 const SHOWN = 3
 
 /**
  * A record's candidate gene(s), each linked to the resource that holds it:
- * GrainGenes for a gene symbol, Ensembl Plants for an annotation gene model.
+ * NCBI (all databases, Triticum) for a gene symbol, Ensembl Plants for a RefSeq v1.0/v1.1 gene model.
  * Descriptive text (a protein family, an InterPro domain) is shown unlinked.
  */
 export default function CandidateGeneCell({ value }: { value?: string | null }) {
@@ -17,14 +17,14 @@ export default function CandidateGeneCell({ value }: { value?: string | null }) 
     <span className="inline-flex max-w-[26rem] flex-wrap items-center gap-x-2 gap-y-0.5" title={genes.join('; ')}>
       {genes.slice(0, SHOWN).map((g, i) => {
         const kind = geneKind(g)
-        const url = kind === 'symbol' ? grainGenesSearchUrl(g)
-          : kind === 'model' ? (ensemblGeneUrl(g) ?? ensemblSearchUrl(g)) : null
+        const url = kind === 'symbol' ? ncbiSearchAllUrl(g)
+          : kind === 'model' ? (ensemblGeneUrl(g) ?? ncbiSearchAllUrl(g)) : null
         const label = g.length > 40 ? `${g.slice(0, 39)}…` : g
         const bare = g.replace(/^\((?:HC|LC)\)\s*/i, '')
         const link = url ? (
           <a href={url} target="_blank" rel="noreferrer"
              className="inline-flex items-center gap-1 underline decoration-wheat-300 underline-offset-2 hover:decoration-wheat-700"
-             title={kind === 'symbol' ? `Search ${g} in GrainGenes` : `Open ${g} in Ensembl Plants`}>
+             title={url?.includes('ncbi') ? `Search ${g} in NCBI (Triticum)` : `Open ${g} in Ensembl Plants`}>
             {label} <ExternalLink className="h-3 w-3 flex-shrink-0 text-wheat-400" />
           </a>
         ) : <span>{label}</span>

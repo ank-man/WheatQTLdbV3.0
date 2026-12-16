@@ -9,8 +9,8 @@ import GlossaryHeader from '../components/GlossaryHeader'
 import { useCSV } from '../lib/useCSV'
 import { CandidateGeneRecord } from '../lib/types'
 import {
-  grainGenesUrl, grainGenesSearchUrl, ensemblPlantsUrl, ensemblGeneUrl,
-  ensemblSearchUrl, positionToBp, doiUrl, geneKind,
+  ensemblPlantsUrl, ensemblGeneUrl, ncbiSearchAllUrl,
+  positionToBp, referenceUrl, geneKind,
 } from '../lib/externalLinks'
 
 // Which outbound link makes sense depends on what kind of identifier the
@@ -34,14 +34,14 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
       const g = row.original.gene
       const kind = row.original.gene_type ?? ''
       const url = SYMBOLIC.has(kind)
-        ? grainGenesUrl(g, 'gene')
-        : MODEL.has(kind) ? (ensemblGeneUrl(g) ?? ensemblSearchUrl(g)) : null
+        ? ncbiSearchAllUrl(g)
+        : MODEL.has(kind) ? (ensemblGeneUrl(g) ?? ncbiSearchAllUrl(g)) : null
       return (
         <span className="inline-flex items-center gap-1.5">
           <span className="font-medium">{g}</span>
           {url && (
             <a href={url} target="_blank" rel="noreferrer"
-               title={`Open ${g} in ${SYMBOLIC.has(kind) ? 'GrainGenes' : 'Ensembl Plants'}`}
+               title={url.includes('ncbi') ? `Search ${g} in NCBI (Triticum)` : `Open ${g} in Ensembl Plants`}
                className="text-wheat-500 hover:text-wheat-800">
               <ExternalLink className="h-3 w-3" />
             </a>
@@ -110,7 +110,7 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
       // Only a name in the wheat QTL nomenclature ("QYld.cau-2D") can have a
       // GrainGenes QTL record. Most GWAS rows carry a SNP id here instead
       // ("AX-109333243", "S2A_46314116"), and linking those opened an empty page.
-      const url = /^Q[A-Za-z]/.test(q.trim()) ? grainGenesUrl(q, 'qtl') : null
+      const url: string | null = null
       return url ? (
         <a className="underline" href={url} target="_blank" rel="noreferrer" title="Open in GrainGenes">{q}</a>
       ) : q
@@ -121,7 +121,7 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
     header: 'Reference',
     cell: ({ row }) => {
       const r = row.original
-      const url = doiUrl(r.doi)
+      const url = referenceUrl(r.doi, r.reference)
       return url
         ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference}</a>
         : r.reference
@@ -135,19 +135,19 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
       const kind = r.gene_type ?? ''
       // A curated symbol has its own GrainGenes record; any other identifier
       // that is not an annotation gene model gets a GrainGenes search, since
-      // it may still be a symbol GrainGenes knows under a variant spelling.
+      // it may still be a symbol NCBI knows under a variant spelling.
       const gg = SYMBOLIC.has(kind)
-        ? grainGenesUrl(r.gene, 'gene')
-        : kind === 'Other identifier' && geneKind(r.gene) === 'symbol' ? grainGenesSearchUrl(r.gene) : null
+        ? ncbiSearchAllUrl(r.gene)
+        : kind === 'Other identifier' && geneKind(r.gene) === 'symbol' ? ncbiSearchAllUrl(r.gene) : null
       const bp = positionToBp(r.position)
-      const model = MODEL.has(kind) ? (ensemblGeneUrl(r.gene) ?? ensemblSearchUrl(r.gene)) : null
+      const model = MODEL.has(kind) ? ensemblGeneUrl(r.gene) : null
       const ens = model ?? (bp ? ensemblPlantsUrl(r.chromosome, bp) : null)
       return (
         <div className="flex flex-wrap gap-1.5">
           {gg && (
             <a href={gg} target="_blank" rel="noreferrer"
-               className="btn px-2 py-1 text-[11px]" title="Curated gene record at GrainGenes">
-              <Dna className="h-3 w-3" /> {SYMBOLIC.has(kind) ? 'GrainGenes' : 'Search GrainGenes'}
+               className="btn px-2 py-1 text-[11px]" title="Search NCBI (Gene, Protein, Nucleotide, PubMed) restricted to Triticum">
+              <Dna className="h-3 w-3" /> NCBI
             </a>
           )}
           {ens && (

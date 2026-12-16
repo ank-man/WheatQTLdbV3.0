@@ -53,3 +53,4 @@ scripts/manuscript_panel_data.mjs
 *.docx
 !public/WheatQTLdb_User_Guide.docx
 data_raw/
+scripts/.doicheck/

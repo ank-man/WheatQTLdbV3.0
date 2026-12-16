@@ -15,6 +15,7 @@ import { columns as epistaticColumns } from './EpistaticPage'
 import { columns as metaColumns } from './MetaQTLPage'
 import { columns as geneColumns } from './CandidateGenesPage'
 import { TraitCategory } from '../lib/map'
+import { referenceUrl } from '../lib/externalLinks'
 import { TRAIT_CATEGORIES, TRAIT_SUBCATEGORIES, TRAIT_MAJOR_CLASSES, TRAIT_HIERARCHY,
   normalizeTrait, normalizeSubTrait, normalizeSpecies, isMultiTraitQTL, majorClassOf } from '../lib/map'
 
@@ -106,7 +107,7 @@ const columns: ColumnDef<Row, any>[] = [
     accessorKey: 'reference', header: 'Reference',
     cell: ({ row }) => {
       const r = row.original
-      const url = r.doi && r.doi.startsWith('http') ? r.doi : r.doi ? `https://doi.org/${r.doi}` : null
+      const url = referenceUrl(r.doi, r.reference)
       return url ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference || r.doi}</a> : (r.reference || '')
     },
   },
