@@ -152,3 +152,64 @@ export function ensemblSearchUrl(gene: string, species = 'Triticum_aestivum'): s
   const g = (gene || '').trim()
   return g ? `https://plants.ensembl.org/${species}/Search/Results?q=${encodeURIComponent(g)}` : null
 }
+
+/** NCBI Nucleotide record for a GenBank/EMBL accession (e.g. BE293342, AY485644.1). */
+export function ncbiNucleotideUrl(accession: string): string | null {
+  const a = (accession || '').trim()
+  return a ? `https://www.ncbi.nlm.nih.gov/nuccore/${encodeURIComponent(a)}` : null
+}
+
+/** NCBI Nucleotide search restricted to wheat, for a marker or sequence name. */
+export function ncbiNucleotideSearchUrl(term: string): string | null {
+  const t = (term || '').trim()
+  return t ? `https://www.ncbi.nlm.nih.gov/nuccore/?term=${encodeURIComponent(`${t} AND Triticum[Organism]`)}` : null
+}
+
+/** A GenBank-style nucleotide accession: 1 letter + 5 digits or 2 letters + 6 digits (optionally .version). */
+export function isNucleotideAccession(s: string): boolean {
+  return /^(?:[A-Z]\d{5}|[A-Z]{2}\d{6}|(?:NC|NG|NM|NR|NT|NW|XM|XR)_\d{6,9})(?:\.\d+)?$/.test((s || '').trim())
+}
+
+export type MarkerLink = { label: string; url: string | null; title: string; ncbi: string | null }
+
+/**
+ * Split a markers field into its parts and attach to each the page that holds
+ * it: a GenBank accession goes to NCBI Nucleotide; a base-pair position or
+ * interval on a known chromosome goes to Ensembl Plants (RefSeq v1.0); any
+ * other marker name goes to GrainGenes, with a second NCBI Nucleotide search
+ * link. Values that are clearly not identifiers (cM numbers, "$") stay text.
+ */
+export function markerLinks(raw: string | null | undefined, chromosome?: string): MarkerLink[] {
+  const s = String(raw ?? '').trim()
+  if (!s) return []
+  const chr = String(chromosome ?? '').toUpperCase().replace(/^CHR/, '').trim()
+  // A physical interval such as "1132017–4909722" or "545136847-550942072".
+  const iv = s.replace(/,/g, '').match(/^\s*(\d{5,})\s*(?:[-–~]|to)\s*(\d{5,})\s*$/)
+  if (iv && /^[1-7][ABD]$/.test(chr)) {
+    const a = Math.min(+iv[1], +iv[2]), b = Math.max(+iv[1], +iv[2])
+    return [{ label: s, url: `https://plants.ensembl.org/Triticum_aestivum/Location/View?r=${chr}:${a}-${b}`,
+      title: `View ${chr}:${a.toLocaleString()}-${b.toLocaleString()} in Ensembl Plants (IWGSC RefSeq v1.0)`, ncbi: null }]
+  }
+  const one = s.replace(/,/g, '').match(/^\s*(\d{6,})\s*$/)
+  if (one && /^[1-7][ABD]$/.test(chr)) {
+    const url = ensemblPlantsUrl(chr, +one[1], 50_000)
+    return [{ label: s, url, title: `View ${chr}:${(+one[1]).toLocaleString()} in Ensembl Plants (IWGSC RefSeq v1.0)`, ncbi: null }]
+  }
+  const parts = s.split(/\s*(?:[,;/]|\s+-\s+|\s-|\s+and\s+|\s+~\s+|∼|\s{2,})\s*/).map((p) => p.trim()).filter(Boolean)
+  const out: MarkerLink[] = []
+  for (const p of parts) {
+    // Flanking pair written "gwm273-wmc626": split at the hyphen when both sides
+    // look like marker names; "AX-111021196-AX-111561744" splits at the middle.
+    const pair = p.match(/^((?:AX|wPt|IWB|IWA)-?\d+)-((?:AX|wPt|IWB|IWA)-?\d+)$/i) || p.match(/^([A-Za-z][\w.]*\d[\w.]*)-([A-Za-z][\w.]*\d[\w.]*)$/)
+    for (const m of pair ? [pair[1], pair[2]] : [p]) {
+      const t = m.replace(/[$*]+$/, '').trim()
+      if (!t || !/[A-Za-z]/.test(t) || !/\d/.test(t)) { out.push({ label: m, url: null, title: '', ncbi: null }); continue }
+      if (isNucleotideAccession(t)) {
+        out.push({ label: m, url: ncbiNucleotideUrl(t), title: `Open ${t} in NCBI Nucleotide`, ncbi: null })
+      } else {
+        out.push({ label: m, url: grainGenesSearchUrl(t, 'marker'), title: `Search ${t} in GrainGenes`, ncbi: ncbiNucleotideSearchUrl(t) })
+      }
+    }
+  }
+  return out
+}

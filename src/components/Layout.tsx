@@ -97,6 +97,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <FooterCol title="Data & analysis" links={[
             { to: '/data', label: 'Browse all data' },
             { to: '/search', label: 'Advanced search' },
+            { to: '/downloads', label: 'Downloads' },
             { to: '/statistics', label: 'Statistics' },
             { to: '/map', label: 'Genome map' },
             { to: '/links', label: 'Related resources' },

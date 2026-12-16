@@ -15,7 +15,7 @@
       {
         "n": 2,
         "label": "Search box",
-        "text": "Type a QTL name, trait, marker, gene or author and press Search. The examples below it (Drought, Rht-B1, Fhb1 …) run a search in one click."
+        "text": "Type a QTL name, trait, marker, gene or author and press Search. The examples below (Drought, Rht-B1, Fhb1 …) run a search in one click."
       },
       {
         "n": 3,
@@ -45,7 +45,7 @@
       {
         "n": 1,
         "label": "Chromosome picker",
-        "text": "The 21 chromosomes drawn at their relative lengths and coloured by subgenome. Click one to list all of its QTL."
+        "text": "The 21 chromosomes drawn at their relative lengths and coloured by subgenomes. Click one to list all of its QTL."
       },
       {
         "n": 2,
@@ -79,8 +79,8 @@
       },
       {
         "n": 4,
-        "label": "Chromosome and species",
-        "text": "Limit the results to one chromosome or one species."
+        "label": "Chromosomes and species",
+        "text": "Limit the results to chosen chromosomes or species."
       },
       {
         "n": 5,
@@ -205,7 +205,7 @@
       {
         "n": 1,
         "label": "QTL by chromosome",
-        "text": "Bars are coloured by subgenome (A, B, D). Hover a bar to read its exact value."
+        "text": "Bars are coloured by subgenomes (A, B, D). Hover a bar to read its exact value."
       },
       {
         "n": 2,
@@ -254,7 +254,7 @@
       },
       {
         "n": 5,
-        "label": "Subgenome",
+        "label": "Subgenomes",
         "text": "Limit the view to the A, B or D subgenome."
       },
       {

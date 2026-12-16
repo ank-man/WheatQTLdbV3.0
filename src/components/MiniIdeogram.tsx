@@ -41,7 +41,7 @@ export default function MiniIdeogram({ onSelect, className = '' }: MiniIdeogramP
       width="100%"
       style={{ height: 'auto' }}
       role="img"
-      aria-label="Miniature wheat karyotype: 21 chromosomes, sized to scale, coloured by subgenome"
+      aria-label="Miniature wheat karyotype: 21 chromosomes, sized to scale, coloured by subgenomes"
       className={className}
     >
       <defs>

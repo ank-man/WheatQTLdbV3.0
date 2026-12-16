@@ -3,11 +3,12 @@ import PageHero from '../components/PageHero'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
+import MarkerCell from '../components/MarkerCell'
 import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
 import { MetaQTLRecord } from '../lib/types'
 
-const columns: ColumnDef<MetaQTLRecord, any>[] = [
+export const columns: ColumnDef<MetaQTLRecord, any>[] = [
   { accessorKey: 'id', header: 'ID' },
   { accessorKey: 'species', header: 'Species' },
   { accessorKey: 'trait', header: () => <GlossaryHeader label="Trait" term="trait" /> },
@@ -15,7 +16,11 @@ const columns: ColumnDef<MetaQTLRecord, any>[] = [
   { accessorKey: 'mqtl_name', header: () => <GlossaryHeader label="MetaQTL" term="metaqtl" /> },
   { accessorKey: 'chromosome', header: () => <GlossaryHeader label="Chr" term="chromosome" /> },
   { accessorKey: 'position_interval', header: () => <GlossaryHeader label="Position / Interval" term="position_interval" /> },
-  { accessorKey: 'associated_markers', header: () => <GlossaryHeader label="Markers" term="associated_markers" /> },
+  {
+    accessorKey: 'associated_markers',
+    header: () => <GlossaryHeader label="Markers" term="associated_markers" />,
+    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+  },
   { accessorKey: 'pve', header: () => <GlossaryHeader label="PVE / R²" term="pve" /> },
   {
     accessorKey: 'candidate_gene',

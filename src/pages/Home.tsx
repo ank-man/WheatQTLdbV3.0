@@ -177,7 +177,7 @@ export default function Home() {
             <MiniIdeogram onSelect={(chr) => navigate(`/search?chromosome=${chr}`)} />
           </div>
           <p className="mt-4 text-center text-xs text-wheat-500">
-            The 21 chromosomes at their relative physical lengths (IWGSC RefSeq v1.0), coloured by subgenome.
+            The 21 chromosomes at their relative physical lengths (IWGSC RefSeq v1.0), coloured by subgenomes.
             Select one to list its QTL.
           </p>
         </div>

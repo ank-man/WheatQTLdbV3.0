@@ -1,0 +1,76 @@
+{
+ "files": [
+  {
+   "group": "QTL and MTA",
+   "title": "QTL / MTA",
+   "path": "qtl.csv",
+   "description": "All curated QTL (interval mapping) and marker-trait associations (GWAS): trait, parameter, cross, population, method, chromosome, position, markers, PVE, candidate gene, reference.",
+   "rows": 80640,
+   "columns": 20,
+   "bytes": 34103597
+  },
+  {
+   "group": "QTL and MTA",
+   "title": "Multi-trait QTL within studies",
+   "path": "multitrait_within_study.csv",
+   "description": "Loci one study reported for two or more traits at the same marker on the same chromosome, with the IDs of the QTL records grouped.",
+   "rows": 5348,
+   "columns": 15,
+   "bytes": 2250716
+  },
+  {
+   "group": "QTL and MTA",
+   "title": "Epistatic QTL (QTL x QTL)",
+   "path": "epistatic.csv",
+   "description": "Pairs of interacting QTL with both loci, positions, markers, LOD and PVE.",
+   "rows": 1226,
+   "columns": 21,
+   "bytes": 514967
+  },
+  {
+   "group": "QTL and MTA",
+   "title": "MetaQTL",
+   "path": "metaqtl.csv",
+   "description": "Published meta-QTL with interval, markers and candidate genes.",
+   "rows": 3058,
+   "columns": 14,
+   "bytes": 1267598
+  },
+  {
+   "group": "Genes and markers",
+   "title": "Candidate genes",
+   "path": "candidate_genes.csv",
+   "description": "Candidate genes named by QTL and MetaQTL studies, with the trait and the number of records naming each.",
+   "rows": 3566,
+   "columns": 11,
+   "bytes": 1264266
+  },
+  {
+   "group": "Genes and markers",
+   "title": "Linkage maps",
+   "path": "maps.csv",
+   "description": "Genetic maps loaded on the Linkage maps page.",
+   "rows": 179,
+   "columns": 13,
+   "bytes": 40935
+  },
+  {
+   "group": "Genes and markers",
+   "title": "Linkage-map loci",
+   "path": "map_loci.csv",
+   "description": "Marker positions (cM) on each linkage map.",
+   "rows": 47921,
+   "columns": 6,
+   "bytes": 1863297
+  },
+  {
+   "group": "Sources",
+   "title": "Source publications",
+   "path": "publications.csv",
+   "description": "Every paper behind the records, with DOI and journal.",
+   "rows": 1380,
+   "columns": 14,
+   "bytes": 522157
+  }
+ ]
+}
