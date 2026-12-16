@@ -6,9 +6,13 @@ import PageHero from '../components/PageHero'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
+import MarkerCell from '../components/MarkerCell'
 import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
-import { QTLRecord } from '../lib/types'
+import { QTLRecord, EpistaticRecord, MetaQTLRecord, CandidateGeneRecord } from '../lib/types'
+import { columns as epistaticColumns } from './EpistaticPage'
+import { columns as metaColumns } from './MetaQTLPage'
+import { columns as geneColumns } from './CandidateGenesPage'
 import { TraitCategory } from '../lib/map'
 import { TRAIT_CATEGORIES, TRAIT_SUBCATEGORIES, TRAIT_MAJOR_CLASSES, TRAIT_HIERARCHY,
   normalizeTrait, normalizeSubTrait, normalizeSpecies, isMultiTraitQTL, majorClassOf } from '../lib/map'
@@ -20,6 +24,7 @@ interface Filters {
   trait: string
   subTrait: string
   chromosome: string
+  subgenome: string
   pveMin: string
   pveMax: string
   hasCandidateGene: boolean
@@ -27,7 +32,7 @@ interface Filters {
 }
 
 const EMPTY: Filters = {
-  q: '', species: '', majorClass: '', trait: '', subTrait: '', chromosome: '',
+  q: '', species: '', majorClass: '', trait: '', subTrait: '', chromosome: '', subgenome: '',
   pveMin: '', pveMax: '', hasCandidateGene: false, multiTraitOnly: false,
 }
 
@@ -77,6 +82,11 @@ const columns: ColumnDef<Row, any>[] = [
   { accessorKey: 'qtl_name', header: () => <GlossaryHeader label="QTL / MTA" term="mta" /> },
   { accessorKey: 'chromosome', header: () => <GlossaryHeader label="Chr" term="chromosome" /> },
   { accessorKey: 'position_interval', header: () => <GlossaryHeader label="Position / Interval" term="position_interval" /> },
+  {
+    accessorKey: 'associated_markers',
+    header: () => <GlossaryHeader label="Markers" term="associated_markers" />,
+    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+  },
   { accessorKey: 'pve', header: () => <GlossaryHeader label="PVE / R²" term="pve" /> },
   {
     accessorKey: 'candidate_gene',
@@ -95,10 +105,45 @@ const columns: ColumnDef<Row, any>[] = [
   },
 ]
 
+/**
+ * How a free-text query should be read across the datasets.
+ *
+ * Interaction queries are common - "epistasis", "QTL x QTL", "QxQ",
+ * "QTgw-1A x QTgw-7B", "QTL x gene" - and none of those words occur in a QTL
+ * record, so a literal search finds nothing. Here the interaction keywords
+ * select a dataset (epistatic pairs, candidate genes) and are removed from the
+ * text, and "A x B" is matched as a pair: A on one side of an epistatic
+ * interaction and B on the other.
+ */
+type Intent = { text: string; epistatic: boolean; gene: boolean; pair: [string, string] | null }
+const X = String.raw`\s*(?:x|×|\*)\s*`
+function parseQuery(raw: string): Intent {
+  let q = raw.trim().toLowerCase()
+  let epistatic = false, gene = false
+  const strip = (re: RegExp, flag: () => void) => { if (re.test(q)) { flag(); q = q.replace(re, ' ') } }
+  strip(/\b(?:epista\w*|digenic|interacti\w*|q\s*[x×]\s*q)\b/g, () => { epistatic = true })
+  strip(new RegExp(String.raw`\bqtls?${X}qtls?(?:${X}(?:genes?|qtls?))*\b`, 'g'), () => { epistatic = true })
+  strip(new RegExp(String.raw`\b(?:qtls?|mtas?)${X}genes?\b|\bgenes?${X}qtls?\b`, 'g'), () => { gene = true })
+  q = q.replace(/\s+/g, ' ').trim()
+  // "A x B" needs spaces around a plain x, so a word such as "Excalibur" is not split.
+  const m = q.match(/^(\S+?)(?:\s+x\s+|\s*[×*]\s*)(\S+)$/)
+  const pair: [string, string] | null = m ? [m[1], m[2]] : null
+  if (pair) epistatic = true
+  return { text: pair ? '' : q, epistatic, gene, pair }
+}
+
+const blobOf = (...xs: unknown[]) => xs.map((x) => String(x ?? '').toLowerCase()).join(' ')
+
+type Tab = 'qtl' | 'epistatic' | 'metaqtl' | 'genes'
+
 const BOOLEAN_FILTERS: (keyof Filters)[] = ['hasCandidateGene', 'multiTraitOnly']
 
 export default function AdvancedSearch() {
   const { data: records, loading, error } = useCSV<QTLRecord>('qtl.csv')
+  const epi = useCSV<EpistaticRecord>('epistatic.csv')
+  const meta = useCSV<MetaQTLRecord>('metaqtl.csv')
+  const genes = useCSV<CandidateGeneRecord>('candidate_genes.csv')
+  const [tab, setTab] = useState<Tab>('qtl')
   const [params, setParams] = useSearchParams()
   const [f, setF] = useState<Filters>(() => {
     const next: Filters = { ...EMPTY }
@@ -167,8 +212,14 @@ export default function AdvancedSearch() {
     if (Object.keys(stale).length) setF((prev) => ({ ...prev, ...stale }))
   }, [data.length, f, majorOpts, traitOpts, subTraitOpts, speciesOpts, chrOpts])
 
+  const intent = useMemo(() => parseQuery(f.q), [f.q])
+
   const filtered = useMemo(() => {
-    const q = f.q.trim().toLowerCase()
+    // An interaction query ("epistasis", "QTL x QTL") has no single-locus answer.
+    // "A x B" may also be a cross ("Zinc-Shakti x Kachu"), so it is still looked
+    // up literally among QTL records.
+    if (intent.epistatic && !intent.pair) return [] as Row[]
+    const q = intent.pair ? f.q.trim().toLowerCase() : intent.text
     const pveActive = f.pveMin !== '' || f.pveMax !== ''
     const pMin = f.pveMin !== '' ? Number(f.pveMin) : -Infinity
     const pMax = f.pveMax !== '' ? Number(f.pveMax) : Infinity
@@ -178,6 +229,7 @@ export default function AdvancedSearch() {
       if (f.trait && r.category !== f.trait) return false
       if (f.subTrait && r.sub_trait !== f.subTrait) return false
       if (f.chromosome && r.chromosome !== f.chromosome) return false
+      if (f.subgenome && !String(r.chromosome ?? '').toUpperCase().endsWith(f.subgenome)) return false
       if (pveActive) {
         // A record with no PVE, or one that is not a single number, cannot be
         // said to fall inside the range, so it is not shown when a range is set.
@@ -185,7 +237,7 @@ export default function AdvancedSearch() {
         const p = Number(raw)
         if (raw === '' || Number.isNaN(p) || p < pMin || p > pMax) return false
       }
-      if (f.hasCandidateGene && !String(r.candidate_gene ?? '').trim()) return false
+      if ((f.hasCandidateGene || intent.gene) && !String(r.candidate_gene ?? '').trim()) return false
       if (f.multiTraitOnly && !isMultiTraitQTL(r)) return false
       if (q) {
         const blob = [r.qtl_name, r.category, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference, r.cross, r.population]
@@ -194,7 +246,51 @@ export default function AdvancedSearch() {
       }
       return true
     })
-  }, [data, f])
+  }, [data, f, intent])
+
+  // The same free text, chromosome and subgenome, applied to the other datasets.
+  const chrOk = (c?: string) =>
+    (!f.chromosome || c === f.chromosome) && (!f.subgenome || String(c ?? '').toUpperCase().endsWith(f.subgenome))
+  const traitOk = (t?: string) => !f.trait || String(t ?? '').toLowerCase().includes(f.trait.toLowerCase().split(' ')[0])
+
+  const epiRows = useMemo(() => {
+    if (!f.q.trim() || intent.gene) return [] as EpistaticRecord[]
+    return epi.data.filter((r) => {
+      if (!speciesMatches(r.species, f.species)) return false
+      if (!(chrOk(r.chromosome1) || chrOk(r.chromosome2))) return false
+      if (!traitOk(r.trait)) return false
+      if (intent.pair) {
+        const a = blobOf(r.qtl1, r.markers1, r.chromosome1), b = blobOf(r.qtl2, r.markers2, r.chromosome2)
+        const [x, y] = intent.pair
+        return (a.includes(x) && b.includes(y)) || (a.includes(y) && b.includes(x))
+      }
+      return !intent.text || blobOf(r.qtl1, r.qtl2, r.markers1, r.markers2, r.trait, r.parameter, r.reference, r.cross, r.population).includes(intent.text)
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [epi.data, f, intent])
+
+  const metaRows = useMemo(() => {
+    if (!intent.text || intent.epistatic || intent.gene) return [] as MetaQTLRecord[]
+    return meta.data.filter((r) => speciesMatches(r.species, f.species) && chrOk(r.chromosome) && traitOk(r.trait) &&
+      blobOf(r.mqtl_name, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference).includes(intent.text))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [meta.data, f, intent])
+
+  const geneRows = useMemo(() => {
+    if (!f.q.trim() || intent.epistatic) return [] as CandidateGeneRecord[]
+    return genes.data.filter((r) => chrOk(r.chromosome) && traitOk(r.trait) &&
+      (!intent.text || blobOf(r.gene, r.trait, r.qtl_name, r.reference).includes(intent.text)))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [genes.data, f, intent])
+
+  // Open the tab the query is about: an interaction query lands on the epistatic
+  // pairs, "QTL x gene" on candidate genes, anything else on QTL/MTA.
+  const pairHitsEpistatic = intent.pair ? epiRows.length > 0 : false
+  useEffect(() => {
+    if (intent.epistatic && (!intent.pair || pairHitsEpistatic)) setTab('epistatic')
+    else if (intent.gene) setTab('genes')
+    else setTab('qtl')
+  }, [intent.epistatic, intent.gene, intent.pair, pairHitsEpistatic])
 
   // What the current result is made of, by trait - so the count can be read
   // against the Statistics page and it is visible that a trait filter left
@@ -212,7 +308,7 @@ export default function AdvancedSearch() {
       <PageHero
         eyebrow="Search"
         title="Advanced Search"
-        subtitle="Combine free-text with multiple categorical and numeric filters across the curated QTL dataset."
+        subtitle="Combine free text with categorical and numeric filters. Results are shown for QTL/MTA, epistatic (QTL × QTL) pairs, MetaQTL and candidate genes; interaction queries such as epistasis, QTL x QTL or QTL x gene are understood."
         variant="side"
       />
       <AsyncBoundary loading={loading} error={error}>
@@ -226,7 +322,7 @@ export default function AdvancedSearch() {
 
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             <Field label="Free-text">
-              <input className="input" placeholder="QTL name, parameter, marker, gene, reference…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+              <input className="input" placeholder="QTL, marker, gene, reference, or e.g. epistasis, QTL x QTL…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
             </Field>
             <Field label="Species">
               <Select value={f.species} onChange={(v) => setF({ ...f, species: v })} options={speciesOpts} />
@@ -246,8 +342,11 @@ export default function AdvancedSearch() {
                 <Select value={f.subTrait} onChange={(v) => setF({ ...f, subTrait: v })} options={subTraitOpts} />
               </Field>
             )}
-            <Field label="Chromosome">
+            <Field label="Chromosomes">
               <Select value={f.chromosome} onChange={(v) => setF({ ...f, chromosome: v })} options={chrOpts} />
+            </Field>
+            <Field label="Subgenomes">
+              <Select value={f.subgenome} onChange={(v) => setF({ ...f, subgenome: v })} options={['A', 'B', 'D']} />
             </Field>
             <Field label="PVE / R² (%)">
               <div className="flex gap-2">
@@ -270,17 +369,48 @@ export default function AdvancedSearch() {
           </div>
         </div>
 
-        <div className="mb-3 text-sm text-wheat-700">
-          <strong className="text-wheat-900">{filtered.length.toLocaleString()}</strong> of{' '}
-          {data.length.toLocaleString()} QTL records match
-          {breakdown.length > 0 && breakdown.length <= 8 && (
-            <span className="text-wheat-600">
-              {': '}{breakdown.map(([name, n]) => `${name} ${n.toLocaleString()}`).join(' · ')}
-            </span>
-          )}
+        <div className="mb-3 inline-flex flex-wrap rounded border border-wheat-200 bg-wheat-100 p-1">
+          {([
+            ['qtl', `QTL / MTA (${filtered.length.toLocaleString()})`],
+            ['epistatic', `Epistatic QTL × QTL (${epiRows.length.toLocaleString()})`],
+            ['metaqtl', `MetaQTL (${metaRows.length.toLocaleString()})`],
+            ['genes', `Candidate genes (${geneRows.length.toLocaleString()})`],
+          ] as [Tab, string][]).map(([k, label]) => (
+            <button key={k} onClick={() => setTab(k)}
+              className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${tab === k ? 'bg-white text-wheat-900 shadow-sm' : 'text-wheat-600 hover:text-wheat-900'}`}>
+              {label}
+            </button>
+          ))}
         </div>
 
-        <DataTable data={filtered} columns={columns} filename="wheatqtldb_search.csv" pageSize={50} />
+        {tab === 'qtl' ? (
+          <>
+            <div className="mb-3 text-sm text-wheat-700">
+              <strong className="text-wheat-900">{filtered.length.toLocaleString()}</strong> of{' '}
+              {data.length.toLocaleString()} QTL records match
+              {breakdown.length > 0 && breakdown.length <= 8 && (
+                <span className="text-wheat-600">
+                  {': '}{breakdown.map(([name, n]) => `${name} ${n.toLocaleString()}`).join(' · ')}
+                </span>
+              )}
+              {((intent.epistatic && !intent.pair) || intent.gene) && (
+                <span className="text-wheat-600"> — this is an interaction query; see the {intent.gene ? 'Candidate genes' : 'Epistatic QTL × QTL'} tab.</span>
+              )}
+            </div>
+            <DataTable data={filtered} columns={columns} filename="wheatqtldb_search.csv" pageSize={50} />
+          </>
+        ) : (
+          <>
+            <p className="mb-3 text-sm text-wheat-600">
+              {f.q.trim()
+                ? <>The free text, species, chromosome, subgenome and trait filters are applied to this dataset; PVE and the check-boxes apply to QTL/MTA only.{intent.pair && <> Read as a pair: <strong>{intent.pair[0]}</strong> on one side of the interaction and <strong>{intent.pair[1]}</strong> on the other.</>}</>
+                : <>Type a free-text query to search this dataset - for example <em>epistasis</em>, <em>QTL x QTL</em>, <em>QTgw x QTkw</em> or <em>QTL x gene</em>.</>}
+            </p>
+            {tab === 'epistatic' && <DataTable data={epiRows} columns={epistaticColumns} filename="wheatqtldb_search_epistatic.csv" pageSize={50} />}
+            {tab === 'metaqtl' && <DataTable data={metaRows} columns={metaColumns} filename="wheatqtldb_search_metaqtl.csv" pageSize={50} />}
+            {tab === 'genes' && <DataTable data={geneRows} columns={geneColumns} filename="wheatqtldb_search_candidate_genes.csv" pageSize={50} />}
+          </>
+        )}
       </AsyncBoundary>
     </div>
   )

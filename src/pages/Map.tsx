@@ -424,7 +424,7 @@ export default function Map() {
                 <div>
                   <p className="font-medium text-wheat-800 dark:text-wheat-100">Chromosomes</p>
                   <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">
-                    The 21 hexaploid wheat chromosomes are laid out side by side, arranged 1A-7D, coloured by subgenome (A/B/D). Height is proportional to real IWGSC RefSeq v1.0 physical length against the Mb scale on the left, and the pinched waist marks the centromere.
+                    The 21 hexaploid wheat chromosomes are laid out side by side, arranged 1A-7D, coloured by subgenomes (A/B/D). Height is proportional to real IWGSC RefSeq v1.0 physical length against the Mb scale on the left, and the pinched waist marks the centromere.
                   </p>
                 </div>
                 <div>

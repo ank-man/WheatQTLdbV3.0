@@ -9,6 +9,7 @@ import Team from './pages/Team'
 import Contact from './pages/Contact'
 import UsefulLinks from './pages/UsefulLinks'
 import DataIndex from './pages/DataIndex'
+import DownloadsPage from './pages/DownloadsPage'
 import QTLPage from './pages/QTLPage'
 import MultiTraitQTLPage from './pages/MultiTraitQTLPage'
 import MetaQTLPage from './pages/MetaQTLPage'
@@ -32,6 +33,7 @@ export default function App() {
         <Route path="/tutorial" element={<Tutorial />} />
         <Route path="/statistics" element={<Statistics />} />
         <Route path="/data" element={<DataIndex />} />
+        <Route path="/downloads" element={<DownloadsPage />} />
         <Route path="/data/qtl" element={<QTLPage />} />
         <Route path="/data/multi-trait" element={<MultiTraitQTLPage />} />
         <Route path="/data/metaqtl" element={<MetaQTLPage />} />

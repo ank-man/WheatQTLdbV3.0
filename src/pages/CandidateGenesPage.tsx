@@ -23,7 +23,7 @@ const MODEL = new Set([
 ])
 import { DEFAULT_ASSEMBLY } from '../lib/assemblies'
 
-const columns: ColumnDef<CandidateGeneRecord, any>[] = [
+export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
   { accessorKey: 'id', header: 'ID' },
   {
     accessorKey: 'gene',

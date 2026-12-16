@@ -209,7 +209,7 @@ export default function IdeogramMap({
           <MapIcon className="h-5 w-5 text-wheat-600 dark:text-wheat-400" />
           <h3 className="text-lg font-semibold text-wheat-900 dark:text-wheat-50">Ideogram view</h3>
           <span className="text-sm text-wheat-600 dark:text-wheat-400">
-            — {chromosomes.length} chromosome{chromosomes.length === 1 ? '' : 's'}, coloured by subgenome
+            — {chromosomes.length} chromosome{chromosomes.length === 1 ? '' : 's'}, coloured by subgenomes
           </span>
         </div>
         <div className="flex flex-col items-start gap-2 lg:items-end">
@@ -479,7 +479,7 @@ export default function IdeogramMap({
             </span>
           ))}
         <span className="text-wheat-500 dark:text-wheat-400">
-          Bars: real physical length{genomeColor ? ', coloured by subgenome' : ''}. Beside each bar: QTL density strip (length ∝ local count) and MetaQTL brackets, both coloured by trait.
+          Bars: real physical length{genomeColor ? ', coloured by subgenomes' : ''}. Beside each bar: QTL density strip (length ∝ local count) and MetaQTL brackets, both coloured by trait.
         </span>
       </div>
 

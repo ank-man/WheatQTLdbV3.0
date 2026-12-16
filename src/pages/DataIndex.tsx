@@ -4,13 +4,14 @@ import PageHero from '../components/PageHero'
 
 const items = [
   { to: '/data/qtl', icon: Database, title: 'QTL', desc: 'QTL/MTA records from interval mapping and GWAS.' },
-  { to: '/data/multi-trait', icon: Layers, title: 'Multi-trait QTL', desc: 'Pleiotropic loci reported against 2+ co-mapped traits (curated multi-trait QTL files).' },
+  { to: '/data/multi-trait', icon: Layers, title: 'Multi-trait QTL', desc: 'Pleiotropic loci reported against 2+ co-mapped traits: curated files and loci co-mapped within studies for all traits.' },
   { to: '/data/metaqtl', icon: GitBranch, title: 'MetaQTL', desc: 'Consensus QTL regions across studies.' },
   { to: '/data/epistatic', icon: Network, title: 'Epistatic QTL', desc: 'QTL × QTL interactions.' },
   { to: '/data/candidate-genes', icon: Dna, title: 'Candidate Genes', desc: 'Genes underlying QTL regions.' },
   { to: '/map', icon: MapIcon, title: 'Genome Map', desc: 'Ideogram, circos and linkage (cM) views of QTLs and MetaQTLs.' },
   { to: '/data/linkage-maps', icon: GitBranch, title: 'Linkage maps', desc: 'Marker-order genetic maps from the published literature.' },
   { to: '/publications', icon: BookOpen, title: 'Publications', desc: 'Every source study, with the records it contributed.' },
+  { to: '/downloads', icon: Database, title: 'Downloads', desc: 'Every table as a CSV file, with row counts and sizes.' },
 ]
 
 export default function DataIndex() {
