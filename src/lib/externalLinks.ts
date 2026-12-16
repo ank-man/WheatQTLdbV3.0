@@ -134,8 +134,10 @@ export function doiUrl(doi?: string | null): string | null {
 export function ensemblGeneUrl(gene: string): string | null {
   const g = (gene || '').trim().replace(/^\((?:HC|LC)\)\s*/i, '').replace(/\.\d+$/, '')
   if (!g) return null
-  if (/^TraesCS(?:U|[1-7][ABD])02G\d{6}(LC)?$/i.test(g)) {
-    return `https://plants.ensembl.org/Triticum_aestivum/Gene/Summary?g=${encodeURIComponent(g)}`
+  if (/^TraesCS(?:U|[1-7][ABD])0[12]G\d{6}(LC)?$/i.test(g)) {
+    // a v1.0 id (01G) opens the v1.1 gene with the same number, which IWGSC kept for unchanged models
+    const v11 = g.replace(/^(TraesCS(?:U|[1-7][ABD]))01G/i, '$102G')
+    return `https://plants.ensembl.org/Triticum_aestivum/Gene/Summary?g=${encodeURIComponent(v11)}`
   }
   if (/^TRITD[1-7][ABU]v1G\d{6}$/i.test(g)) {
     return `https://plants.ensembl.org/Triticum_turgidum/Gene/Summary?g=${encodeURIComponent(g)}`
@@ -172,18 +174,33 @@ export function isNucleotideAccession(s: string): boolean {
 
 export type MarkerLink = { label: string; url: string | null; title: string; ncbi: string | null }
 
+/** NCBI search across all databases (Gene, Protein, Nucleotide, PubMed ...), restricted to Triticum. */
+export function ncbiSearchAllUrl(term: string): string {
+  return `https://www.ncbi.nlm.nih.gov/search/all/?term=${encodeURIComponent(`${term.trim()} Triticum`)}`
+}
+
+// Accession-like marker names that scripts/verify_marker_accessions.py confirmed as Triticeae records
+// in NCBI Nucleotide. Others (many are unrelated records, e.g. human ESTs) are not linked.
+let verified: Set<string> | null = null
+let verifiedP: Promise<Set<string>> | null = null
+export function loadVerifiedAccessions(): Promise<Set<string>> {
+  if (verified) return Promise.resolve(verified)
+  verifiedP ??= fetch(`${import.meta.env.BASE_URL}data/ncbi_marker_accessions.json`)
+    .then((r) => (r.ok ? r.json() : {})).then((j) => (verified = new Set(Object.keys(j)))).catch(() => (verified = new Set()))
+  return verifiedP
+}
+
 /**
- * Split a markers field into its parts and attach to each the page that holds
- * it: a GenBank accession goes to NCBI Nucleotide; a base-pair position or
- * interval on a known chromosome goes to Ensembl Plants (RefSeq v1.0); any
- * other marker name goes to GrainGenes, with a second NCBI Nucleotide search
- * link. Values that are clearly not identifiers (cM numbers, "$") stay text.
+ * Split a markers field into its parts and link each part only where the target is known to work:
+ *  - a base-pair position or interval on a known chromosome -> Ensembl Plants (RefSeq v1.0);
+ *  - a SNP named by its position ("S2B_4988834", "4B_210584670", "s5A_483300731") -> Ensembl Plants;
+ *  - a GenBank accession verified as a Triticeae sequence -> NCBI Nucleotide.
+ * Other marker names (SSR, DArT, array SNP names) have no reliable public page and are shown as text.
  */
-export function markerLinks(raw: string | null | undefined, chromosome?: string): MarkerLink[] {
+export function markerLinks(raw: string | null | undefined, chromosome?: string, ok: Set<string> = verified ?? new Set()): MarkerLink[] {
   const s = String(raw ?? '').trim()
   if (!s) return []
   const chr = String(chromosome ?? '').toUpperCase().replace(/^CHR/, '').trim()
-  // A physical interval such as "1132017–4909722" or "545136847-550942072".
   const iv = s.replace(/,/g, '').match(/^\s*(\d{5,})\s*(?:[-–~]|to)\s*(\d{5,})\s*$/)
   if (iv && /^[1-7][ABD]$/.test(chr)) {
     const a = Math.min(+iv[1], +iv[2]), b = Math.max(+iv[1], +iv[2])
@@ -198,18 +215,51 @@ export function markerLinks(raw: string | null | undefined, chromosome?: string)
   const parts = s.split(/\s*(?:[,;/]|\s+-\s+|\s-|\s+and\s+|\s+~\s+|∼|\s{2,})\s*/).map((p) => p.trim()).filter(Boolean)
   const out: MarkerLink[] = []
   for (const p of parts) {
-    // Flanking pair written "gwm273-wmc626": split at the hyphen when both sides
-    // look like marker names; "AX-111021196-AX-111561744" splits at the middle.
-    const pair = p.match(/^((?:AX|wPt|IWB|IWA)-?\d+)-((?:AX|wPt|IWB|IWA)-?\d+)$/i) || p.match(/^([A-Za-z][\w.]*\d[\w.]*)-([A-Za-z][\w.]*\d[\w.]*)$/)
+    const pair = p.match(/^((?:AX|wPt|IWB|IWA)-?\d+)-((?:AX|wPt|IWB|IWA)-?\d+)$/i)
+      || p.match(/^(S?[1-7][ABD]_\d{5,})-(S?[1-7][ABD]_\d{5,})$/i)
+      || p.match(/^([A-Za-z][\w.]*\d[\w.]*)-([A-Za-z][\w.]*\d[\w.]*)$/)
     for (const m of pair ? [pair[1], pair[2]] : [p]) {
       const t = m.replace(/[$*]+$/, '').trim()
-      if (!t || !/[A-Za-z]/.test(t) || !/\d/.test(t)) { out.push({ label: m, url: null, title: '', ncbi: null }); continue }
-      if (isNucleotideAccession(t)) {
-        out.push({ label: m, url: ncbiNucleotideUrl(t), title: `Open ${t} in NCBI Nucleotide`, ncbi: null })
-      } else {
-        out.push({ label: m, url: grainGenesSearchUrl(t, 'marker'), title: `Search ${t} in GrainGenes`, ncbi: ncbiNucleotideSearchUrl(t) })
+      const pos = t.match(/^s?([1-7][ABD])_(\d{5,})$/i)
+      if (pos) {
+        const c = pos[1].toUpperCase(), bp = +pos[2]
+        out.push({ label: m, url: ensemblPlantsUrl(c, bp, 5_000), title: `SNP at ${c}:${bp.toLocaleString()} - view in Ensembl Plants (RefSeq v1.0)`, ncbi: null })
+        continue
       }
+      const acc = t.replace(/\.\d+$/, '')
+      if (isNucleotideAccession(t) && ok.has(acc)) {
+        out.push({ label: m, url: ncbiNucleotideUrl(t), title: `Open ${t} in NCBI Nucleotide`, ncbi: null })
+        continue
+      }
+      out.push({ label: m, url: null, title: '', ncbi: null })
     }
   }
   return out
+}
+
+/**
+ * Link for a record's reference. A DOI anywhere in the field (a doi.org or publisher URL) becomes a clean
+ * https://doi.org/ link - publisher URLs break, and a trailing "/" makes doi.org answer "DOI not found".
+ * Another URL is kept with a trailing "/" removed. Text that is not a URL (a pasted title) and URLs on
+ * retired hosts get a Google Scholar search for the citation instead of a broken link.
+ */
+// DOIs in the data that doi.org reports as unregistered (public/data/bad_dois.json).
+const badDois = new Set<string>()
+fetch(`${import.meta.env.BASE_URL}data/bad_dois.json`).then((r) => (r.ok ? r.json() : [])).then((a: string[]) => a.forEach((x) => badDois.add(x.toLowerCase()))).catch(() => {})
+
+export function referenceUrl(doi?: string | null, reference?: string | null): string | null {
+  const d = String(doi ?? '').trim().replace(/(10\.\d{4,9}\/)\s+/, '$1')
+  const m = d.match(/10\.\d{4,9}\/[^\s?#&]+/)
+  if (m) {
+    let x = decodeURIComponent(m[0])
+    x = x.replace(/(\/(full|abstract|pdf|epdf|html|meta|fulltext|full-text|summary))+\/?$/i, '').replace(/\.pdf$/i, '')
+      .replace(/\/(tables|figures|figure|table)\/\d+$/i, '')
+      .replace(/^(10\.1101\/[\d.]+)v\d+(\.[a-z-]+)?$/i, '$1')   // bioRxiv: 10.1101/2023.09.11.557217v1.full
+      .replace(/[/.,;)]+$/, '')
+    if (!badDois.has(x.toLowerCase())) return `https://doi.org/${x}`
+    // a DOI that doi.org does not know (checked by scripts/check_dois.sh): fall back below
+  }
+  if (/^https?:\/\//i.test(d) && !/dl\.sciencesocieties\.org|crop\.scijournals\.org|\/\/doi\.org\//i.test(d)) return d.replace(/\/+$/, '')
+  const q = String(reference ?? '').trim() || d
+  return q ? `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` : null
 }

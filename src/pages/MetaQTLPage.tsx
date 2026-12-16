@@ -9,6 +9,7 @@ import { normalizeTrait } from '../lib/map'
 import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
 import { MetaQTLRecord } from '../lib/types'
+import { referenceUrl } from '../lib/externalLinks'
 
 export const columns: ColumnDef<MetaQTLRecord, any>[] = [
   { accessorKey: 'id', header: 'ID' },
@@ -39,7 +40,7 @@ export const columns: ColumnDef<MetaQTLRecord, any>[] = [
     accessorKey: 'reference', header: 'Reference',
     cell: ({ row }) => {
       const r = row.original
-      const url = r.doi && r.doi.startsWith('http') ? r.doi : r.doi ? `https://doi.org/${r.doi}` : null
+      const url = referenceUrl(r.doi, r.reference)
       return url ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference || r.doi}</a> : (r.reference || '')
     },
   },

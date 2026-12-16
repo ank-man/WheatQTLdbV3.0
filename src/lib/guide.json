@@ -130,7 +130,7 @@
       {
         "n": 3,
         "label": "Candidate genes",
-        "text": "Every gene named as a candidate, linked to GrainGenes or Ensembl Plants."
+        "text": "Every gene named as a candidate, linked to Ensembl Plants (gene models) or an NCBI search (gene symbols)."
       }
     ]
   },
@@ -370,7 +370,7 @@
       {
         "n": 2,
         "label": "Resources",
-        "text": "Gene symbols open in GrainGenes; gene models open in Ensembl Plants; a position opens the genome browser at that location."
+        "text": "Gene symbols open an NCBI search; gene models open in Ensembl Plants; a position opens the genome browser at that location."
       }
     ]
   }

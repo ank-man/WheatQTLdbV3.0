@@ -9,6 +9,7 @@ import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
 import { QTLRecord } from '../lib/types'
 import { isMultiTraitQTL, multiTraitList } from '../lib/map'
+import { referenceUrl } from '../lib/externalLinks'
 
 // "Grain yield_M_17", "Grain yield_S_18" ... are one trait in several
 // environments; show and count the trait once.
@@ -32,7 +33,7 @@ interface WithinStudyRecord {
 }
 
 const refCell = (r: { reference?: string; doi?: string }) => {
-  const url = r.doi && r.doi.startsWith('http') ? r.doi : r.doi ? `https://doi.org/${r.doi}` : null
+  const url = referenceUrl(r.doi, r.reference)
   return url ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference || r.doi}</a> : (r.reference || '')
 }
 
@@ -97,7 +98,7 @@ const columns: ColumnDef<MTRow, any>[] = [
     header: 'Reference',
     cell: ({ row }) => {
       const r = row.original
-      const url = r.doi && r.doi.startsWith('http') ? r.doi : r.doi ? `https://doi.org/${r.doi}` : null
+      const url = referenceUrl(r.doi, r.reference)
       return url ? <a className="underline" href={url} target="_blank" rel="noreferrer">{r.reference || r.doi}</a> : (r.reference || '')
     },
   },

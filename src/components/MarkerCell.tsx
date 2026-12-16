@@ -1,15 +1,18 @@
 import { ExternalLink } from 'lucide-react'
-import { markerLinks } from '../lib/externalLinks'
+import { useEffect, useState } from 'react'
+import { loadVerifiedAccessions, markerLinks } from '../lib/externalLinks'
 
 const SHOWN = 4
 
 /**
  * A record's associated markers, each a hyperlink: GenBank accessions to NCBI
- * Nucleotide, base-pair intervals to Ensembl Plants, marker names to GrainGenes
- * with a small "NCBI" link that searches NCBI Nucleotide for the same name.
+ * Nucleotide (only those verified as Triticeae records), base-pair intervals and
+ * position-named SNPs to Ensembl Plants; other marker names are shown as text.
  */
 export default function MarkerCell({ value, chromosome }: { value?: string | null; chromosome?: string }) {
-  const links = markerLinks(value, chromosome)
+  const [ok, setOk] = useState<Set<string> | null>(null)
+  useEffect(() => { let live = true; loadVerifiedAccessions().then((v) => live && setOk(v)); return () => { live = false } }, [])
+  const links = markerLinks(value, chromosome, ok ?? undefined)
   if (!links.length) return <span className="text-wheat-300" aria-label="not reported">—</span>
   return (
     <span className="inline-flex max-w-[28rem] flex-wrap items-center gap-x-2 gap-y-0.5" title={String(value ?? '')}>

@@ -63,7 +63,7 @@ const SECTIONS = [
     callouts: [
       { find: (p) => p.getByRole('link', { name: /^QTL QTL\/MTA/ }), side: 'left', label: 'QTL', text: 'All main effect QTL and marker–trait associations.' },
       { find: (p) => p.getByRole('link', { name: /MetaQTL Consensus/ }), side: 'left', label: 'MetaQTL and epistatic QTL', text: 'Consensus QTL regions across studies, and QTL × QTL interactions.' },
-      { find: (p) => p.getByRole('link', { name: /Candidate Genes/ }), side: 'left', label: 'Candidate genes', text: 'Every gene named as a candidate, linked to GrainGenes or Ensembl Plants.' },
+      { find: (p) => p.getByRole('link', { name: /Candidate Genes/ }), side: 'left', label: 'Candidate genes', text: 'Every gene named as a candidate, linked to Ensembl Plants (gene models) or an NCBI search (gene symbols).' },
     ],
   },
   {
@@ -156,7 +156,7 @@ const SECTIONS = [
     intro: 'Genes proposed as underlying a QTL, each with the link that suits its identifier.',
     callouts: [
       { find: (p) => p.locator('thead th', { hasText: 'Identifier' }), side: 'top', label: 'Kind of identifier', text: 'Says whether the entry is a gene symbol, an annotation gene model or a functional description.' },
-      { find: (p) => p.locator('tbody tr').first().locator('td').last(), side: 'left', label: 'Resources', text: 'Gene symbols open in GrainGenes; gene models open in Ensembl Plants; a position opens the genome browser at that location.' },
+      { find: (p) => p.locator('tbody tr').first().locator('td').last(), side: 'left', label: 'Resources', text: 'Gene symbols open an NCBI search; gene models open in Ensembl Plants; a position opens the genome browser at that location.' },
     ],
   },
 ]
