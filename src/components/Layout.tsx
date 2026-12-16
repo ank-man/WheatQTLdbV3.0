@@ -98,6 +98,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             { to: '/data', label: 'Browse all data' },
             { to: '/search', label: 'Advanced search' },
             { to: '/downloads', label: 'Downloads' },
+            { to: '/expression', label: 'Gene expression' },
             { to: '/statistics', label: 'Statistics' },
             { to: '/map', label: 'Genome map' },
             { to: '/links', label: 'Related resources' },

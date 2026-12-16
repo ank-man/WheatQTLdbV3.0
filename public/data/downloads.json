@@ -64,6 +64,15 @@
    "bytes": 1863297
   },
   {
+   "group": "Gene expression",
+   "title": "Gene expression across development",
+   "path": "gene_expression_development.csv.gz",
+   "description": "Mean TPM of 104,886 high-confidence genes in 32 tissues (Ramirez-Gonzalez et al. 2018, Science; PRJEB25639), with RefSeq v1.0 position, tau, peak tissue group and grain-preferential call. Gzip-compressed CSV.",
+   "rows": 104886,
+   "columns": 40,
+   "bytes": 6510918
+  },
+  {
    "group": "Sources",
    "title": "Source publications",
    "path": "publications.csv",
