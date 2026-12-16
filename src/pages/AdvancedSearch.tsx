@@ -7,6 +7,7 @@ import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
 import MarkerCell from '../components/MarkerCell'
+import ExpressionLink from '../components/ExpressionLink'
 import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
 import { QTLRecord, EpistaticRecord, MetaQTLRecord, CandidateGeneRecord } from '../lib/types'
@@ -86,7 +87,13 @@ const columns: ColumnDef<Row, any>[] = [
     accessorKey: 'associated_markers',
     header: () => <GlossaryHeader label="Markers" term="associated_markers" />,
     cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+  },  {
+    id: 'expression',
+    header: () => <GlossaryHeader label="Expression" term="expression" />,
+    cell: ({ row }) => <ExpressionLink chromosome={row.original.chromosome} label={row.original.qtl_name || row.original.parameter || 'QTL'}
+      fields={[row.original.position_interval, row.original.associated_markers]} />,
   },
+
   { accessorKey: 'pve', header: () => <GlossaryHeader label="PVE / R²" term="pve" /> },
   {
     accessorKey: 'candidate_gene',

@@ -15,6 +15,7 @@ export const GLOSSARY = {
   pve: 'PVE / R² (Phenotypic Variance Explained): the percentage of total phenotypic variation in the trait attributable to this locus, as estimated by the mapping model - a measure of effect size, not statistical significance.',
   lod: 'LOD score (Logarithm of Odds): a statistical measure of the strength of linkage evidence between a marker and a trait at a given map position. Higher values indicate stronger evidence for a QTL there; most studies use a threshold (often ~3) to declare significance.',
   candidate_gene: 'Candidate gene: a gene proposed by the original study as the likely causal gene underlying the locus, based on its position, annotated function, or expression pattern - not necessarily functionally validated.',
+  expression: 'Expression: opens the developmental expression (32 tissues, Ramírez-González et al. 2018) of every gene inside this record\'s physical interval on IWGSC RefSeq v1.0. Offered only for base-pair or Mb intervals up to 30 Mb; a single position is widened to ±1 Mb.',
   method: 'Method: the statistical mapping approach used in the original study (e.g. composite interval mapping, inclusive composite interval mapping, or GWAS).',
   cross: 'Cross: the parental combination used to generate the mapping population (e.g. "Parent A × Parent B").',
   population: 'Mapping population: the segregating population used to map the locus (e.g. RIL: recombinant inbred line, DH: doubled haploid, F2), derived from the listed cross; population size in parentheses where reported.',

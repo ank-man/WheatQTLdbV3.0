@@ -12,6 +12,7 @@ FILES = [
     ('Genes and markers', 'candidate_genes.csv', 'Candidate genes', 'Candidate genes named by QTL and MetaQTL studies, with the trait and the number of records naming each.'),
     ('Genes and markers', 'maps.csv', 'Linkage maps', 'Genetic maps loaded on the Linkage maps page.'),
     ('Genes and markers', 'map_loci.csv', 'Linkage-map loci', 'Marker positions (cM) on each linkage map.'),
+    ('Gene expression', 'gene_expression_development.csv.gz', 'Gene expression across development', 'Mean TPM of 104,886 high-confidence genes in 32 tissues (Ramirez-Gonzalez et al. 2018, Science; PRJEB25639), with RefSeq v1.0 position, tau, peak tissue group and grain-preferential call. Gzip-compressed CSV.'),
     ('Sources', 'publications.csv', 'Source publications', 'Every paper behind the records, with DOI and journal.'),
 ]
 out = []
@@ -19,7 +20,8 @@ for group, name, title, desc in FILES:
     p = D / name
     if not p.exists():
         continue
-    with open(p, newline='', encoding='utf-8') as fh:
+    import gzip
+    with (gzip.open(p, 'rt', newline='', encoding='utf-8') if name.endswith('.gz') else open(p, newline='', encoding='utf-8')) as fh:
         r = csv.reader(fh)
         header = next(r)
         rows = sum(1 for _ in r)

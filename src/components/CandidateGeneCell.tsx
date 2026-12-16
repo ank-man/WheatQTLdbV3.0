@@ -1,4 +1,6 @@
-import { ExternalLink } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BarChart3, ExternalLink } from 'lucide-react'
+import { chrOfGene } from '../lib/expression'
 import { ensemblGeneUrl, ensemblSearchUrl, geneKind, grainGenesSearchUrl } from '../lib/externalLinks'
 
 const SHOWN = 3
@@ -18,13 +20,25 @@ export default function CandidateGeneCell({ value }: { value?: string | null }) 
         const url = kind === 'symbol' ? grainGenesSearchUrl(g)
           : kind === 'model' ? (ensemblGeneUrl(g) ?? ensemblSearchUrl(g)) : null
         const label = g.length > 40 ? `${g.slice(0, 39)}…` : g
-        return url ? (
-          <a key={i} href={url} target="_blank" rel="noreferrer"
+        const bare = g.replace(/^\((?:HC|LC)\)\s*/i, '')
+        const link = url ? (
+          <a href={url} target="_blank" rel="noreferrer"
              className="inline-flex items-center gap-1 underline decoration-wheat-300 underline-offset-2 hover:decoration-wheat-700"
              title={kind === 'symbol' ? `Search ${g} in GrainGenes` : `Open ${g} in Ensembl Plants`}>
             {label} <ExternalLink className="h-3 w-3 flex-shrink-0 text-wheat-400" />
           </a>
-        ) : <span key={i}>{label}</span>
+        ) : <span>{label}</span>
+        return (
+          <span key={i} className="inline-flex items-center gap-1">
+            {link}
+            {kind === 'model' && chrOfGene(bare) && (
+              <Link to={`/expression?genes=${encodeURIComponent(bare)}`} className="text-wheat-500 hover:text-wheat-800"
+                title={`Expression of ${bare} across development`} aria-label={`Expression of ${bare}`}>
+                <BarChart3 className="h-3 w-3" />
+              </Link>
+            )}
+          </span>
+        )
       })}
       {genes.length > SHOWN && <span className="text-xs text-wheat-500">+{genes.length - SHOWN} more</span>}
     </span>
