@@ -3,7 +3,7 @@ import { Download, ExternalLink } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
 import { CandidateEntry, ExprMeta, GeneExpr, annotationOn } from '../lib/expression'
 import { ensemblGeneUrl } from '../lib/externalLinks'
-import { Annotation, TRAIT_RULES_EXPR, evidence, ruleFor } from '../lib/prioritize'
+import { Annotation, TRAIT_RULES_EXPR, ambiguous, evidence, matchReported, ruleFor } from '../lib/prioritize'
 
 const MAX_ROWS = 300
 const Chip = ({ on, label, title }: { on: boolean; label: string; title: string }) => (
@@ -14,8 +14,10 @@ const Chip = ({ on, label, title }: { on: boolean; label: string; title: string 
  * Genes of an interval ranked by the evidence in lib/prioritize.ts, with every
  * point shown. Trait and tissues can be changed; the CSV carries all columns.
  */
-export default function GenePriorityTable({ genes, meta, candidates, trait: initialTrait, filename }: {
+export default function GenePriorityTable({ genes, meta, candidates, trait: initialTrait, filename, reported = '', reportedLabel = '' }: {
   genes: GeneExpr[]; meta: ExprMeta; candidates?: Record<string, CandidateEntry[]>; trait?: string; filename: string
+  /** Candidate gene text the study gave for this QTL (gene ids or a description). */
+  reported?: string; reportedLabel?: string
 }) {
   const traits = Object.keys(TRAIT_RULES_EXPR)
   const [trait, setTrait] = useState(initialTrait && traits.includes(initialTrait) ? initialTrait : '')
@@ -37,14 +39,22 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
   }, [genes])
 
   const rule = ruleFor(trait)
+  const own = useMemo(() => matchReported(reported, genes, annot), [reported, genes, annot])
   const ranked = useMemo(() => genes
-    .map((g) => ({ g, a: annot.get(g.id), c: candidates?.[g.id], e: evidence(g, meta, tissues, rule.keywords, annot.get(g.id), candidates?.[g.id]) }))
+    .map((g) => {
+      const c = candidates?.[g.id]
+      const m = own.get(g.id)
+      // A gene matching this QTL's own reported candidate counts as a reported candidate.
+      const cAll: CandidateEntry[] | undefined = m ? [...(c ?? []), [`this QTL${reportedLabel ? ` (${reportedLabel})` : ''}`, '', `matches: ${m.join('; ')}`, '', '', 0]] : c
+      return { g, a: annot.get(g.id), c: cAll, own: m, e: evidence(g, meta, tissues, rule.keywords, annot.get(g.id), cAll) }
+    })
     .filter((x) => !onlyScored || x.e.score > 0)
     .sort((x, y) => y.e.score - x.e.score || y.e.tissueTPM - x.e.tissueTPM || x.g.start - y.g.start),
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  [genes, annot, candidates, tissues, trait, onlyScored, meta])
+  [genes, annot, candidates, tissues, trait, onlyScored, meta, own])
 
-  const csv = () => downloadCSV(filename, ranked.map(({ g, a, c, e }, i) => ({
+  const csv = () => downloadCSV(filename, ranked.map(({ g, a, c, e, own: m }, i) => ({
+    matches_this_qtl_reported_candidate: m ? m.join('; ') : '',
     rank: i + 1, gene_id: g.id, chromosome: g.chr, start: g.start, end: g.end, score: e.score,
     expressed_in_trait_tissues: +e.expressed, preferential_to_trait_tissues: +e.preferential,
     annotation_matches_trait: +e.annotation, reported_candidate: +e.candidate,
@@ -74,10 +84,23 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
         <span className="flex-1" />
         <button className="btn" onClick={csv} disabled={!ranked.length}><Download className="h-4 w-4" />CSV</button>
       </div>
+      {reported.trim() && (
+        <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+          <strong>Candidate gene reported by the study{reportedLabel ? ` for ${reportedLabel}` : ''}:</strong> {reported}
+          <div className="mt-1 text-xs">
+            {own.size
+              ? <>Matched to {own.size} gene{own.size > 1 ? 's' : ''} in this interval by gene id or annotation: {Array.from(own.keys()).join(', ')} (marked <strong>Cand</strong>).</>
+              : !annot.size ? <>Matching against gene annotations…</>
+              : ambiguous.has(reported.trim())
+                ? <>The description fits {ambiguous.get(reported.trim())} genes of this interval equally well (for example, many kinases), so none is marked. Check the source study for the gene it meant.</>
+                : <>No gene in this interval has an annotation matching this description.</>}
+          </div>
+        </div>
+      )}
       <p className="mb-2 text-xs text-wheat-600">
         One point each for: <strong>Expr</strong> expressed in the trait tissues (group mean ≥ 2 TPM) · <strong>Pref</strong> at least
         twice as high there as in any other tissue group · <strong>Func</strong> annotation matches the trait{trait ? ` (${rule.why})` : ''} ·{' '}
-        <strong>Cand</strong> proposed as a candidate gene by a study in WheatQTLdb. A ranking to choose genes for follow-up, not proof of causality.
+        <strong>Cand</strong> proposed as a candidate gene by a study in WheatQTLdb (by gene id, or for this QTL by matching the study's description). A ranking to choose genes for follow-up, not proof of causality.
       </p>
       <div className="max-h-[70vh] overflow-auto rounded border border-wheat-200">
         <table className="min-w-full text-xs">
@@ -88,7 +111,7 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
             </tr>
           </thead>
           <tbody className="divide-y divide-wheat-100 bg-white">
-            {ranked.slice(0, MAX_ROWS).map(({ g, a, c, e }, i) => {
+            {ranked.slice(0, MAX_ROWS).map(({ g, a, c, e, own: m }, i) => {
               const url = ensemblGeneUrl(g.id)
               return (
                 <tr key={g.id} className="align-top hover:bg-wheat-50">
@@ -96,6 +119,7 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
                   <td className="whitespace-nowrap px-2 py-1 font-mono">
                     {url ? <a className="inline-flex items-center gap-1 underline decoration-wheat-300" href={url} target="_blank" rel="noreferrer">{g.id}<ExternalLink className="h-3 w-3 text-wheat-400" /></a> : g.id}
                     <div className="font-sans text-[10px] text-wheat-500">{g.chr}:{(g.start / 1e6).toFixed(3)} Mb</div>
+                    {m && <div className="font-sans text-[10px] font-semibold text-amber-700">reported candidate of this QTL</div>}
                   </td>
                   <td className="px-2 py-1 text-sm font-semibold tabular-nums">{e.score}</td>
                   <td className="whitespace-nowrap px-2 py-1">

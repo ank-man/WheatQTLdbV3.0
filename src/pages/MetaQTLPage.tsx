@@ -25,7 +25,7 @@ export const columns: ColumnDef<MetaQTLRecord, any>[] = [
   },  {
     id: 'expression',
     header: () => <GlossaryHeader label="Expression" term="expression" />,
-    cell: ({ row }) => <ExpressionLink id={row.original.id} chromosome={row.original.chromosome} trait={normalizeTrait(row.original)} label={row.original.mqtl_name || 'MetaQTL'}
+    cell: ({ row }) => <ExpressionLink id={row.original.id} candidate={row.original.candidate_gene} chromosome={row.original.chromosome} trait={normalizeTrait(row.original)} label={row.original.mqtl_name || 'MetaQTL'}
       fields={[row.original.position_interval, row.original.associated_markers]} />,
   },
 
