@@ -1,5 +1,7 @@
 import { ColumnDef } from '@tanstack/react-table'
-import { ExternalLink, Dna, MapPin } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ExternalLink, Dna, MapPin, BarChart3 } from 'lucide-react'
+import { chrOfGene } from '../lib/expression'
 import PageHero from '../components/PageHero'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
@@ -46,6 +48,24 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
           )}
         </span>
       )
+    },
+  },
+  {
+    id: 'expression',
+    header: () => <GlossaryHeader label="Expression" term="gene_expression" />,
+    cell: ({ row }) => {
+      const r = row.original
+      const ids = (r.gene_type ?? '').startsWith('IWGSC gene model') && !/LC/.test(r.gene_type ?? '')
+        ? String(r.gene).split(/[;,\s]+/).map((x) => x.replace(/^\((?:HC|LC)\)/, '').split('.')[0])
+            .filter((x) => /^TraesCS[1-7][ABD]0[12]G\d{6}$/i.test(x) && chrOfGene(x))
+        : []
+      return ids.length ? (
+        <Link to={`/expression?genes=${encodeURIComponent(ids.join(','))}`}
+          className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"
+          title="Expression across 32 tissues of wheat development">
+          <BarChart3 className="h-3 w-3" /> Expression
+        </Link>
+      ) : <span className="text-wheat-300" aria-label="no RefSeq v1.0/v1.1 gene model">—</span>
     },
   },
   {
@@ -153,6 +173,11 @@ export default function CandidateGenesPage() {
         variant="side"
       />
       <AsyncBoundary loading={loading} error={error}>
+        <p className="mb-4 text-sm text-wheat-700">
+          Candidate genes given as IWGSC RefSeq v1.0/v1.1 gene models link to their expression across 32 tissues of wheat
+          development. To compare all candidate genes of one trait in one heatmap, open{' '}
+          <Link className="underline" to="/expression?candidates=all">Gene expression → candidate genes by trait</Link>.
+        </p>
         <DataTable data={data} columns={columns} filename="wheatqtldb_candidate_genes.csv" />
         <p className="mt-4 text-xs text-wheat-500">
           The <em>Identifier</em> column states what kind of thing was recorded, because the three

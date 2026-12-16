@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Download, ExternalLink } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
-import { ExprMeta, GeneExpr } from '../lib/expression'
+import { CandidateEntry, ExprMeta, GeneExpr } from '../lib/expression'
 import { ensemblGeneUrl } from '../lib/externalLinks'
 
-type Show = 'expressed' | 'grain' | 'all'
+type Show = 'expressed' | 'grain' | 'candidate' | 'all'
 type Sort = 'position' | 'group' | 'peak'
 type Scale = 'gene' | 'absolute'
 const MAX_ROWS = 400
@@ -16,10 +16,13 @@ const cell = (level: number) => `rgba(21, 128, 61, ${(0.04 + 0.96 * level).toFix
  * gene's own maximum by default (to read where a gene is expressed), or on one
  * scale for all genes (to compare levels). Hover a cell for the TPM value.
  */
-export default function ExpressionHeatmap({ genes, meta, filename, notes }: {
+export default function ExpressionHeatmap({ genes, meta, filename, notes, candidates, initialShow = 'expressed' }: {
   genes: GeneExpr[]; meta: ExprMeta; filename: string; notes?: Record<string, string>
+  /** Reported candidate genes of WheatQTLdb, by gene id, to mark in the map. */
+  candidates?: Record<string, CandidateEntry[]>; initialShow?: Show
 }) {
-  const [show, setShow] = useState<Show>('expressed')
+  const [show, setShow] = useState<Show>(initialShow)
+  const cand = (id: string) => candidates?.[id]
   const [sort, setSort] = useState<Sort>('position')
   const [group, setGroup] = useState('grain')
   const [scale, setScale] = useState<Scale>('gene')
@@ -32,14 +35,15 @@ export default function ExpressionHeatmap({ genes, meta, filename, notes }: {
   }
 
   const shown = useMemo(() => {
-    let x = genes.filter((g) => (show === 'all' ? true : show === 'grain' ? g.grainPref : g.peak !== null))
+    let x = genes.filter((g) => (show === 'all' ? true : show === 'grain' ? g.grainPref
+      : show === 'candidate' ? !!cand(g.id) : g.peak !== null))
     if (sort === 'group') x = [...x].sort((a, b) => groupMean(b, group) - groupMean(a, group))
     else if (sort === 'peak') x = [...x].sort((a, b) =>
       (a.peak ? meta.groups.indexOf(a.peak) : 99) - (b.peak ? meta.groups.indexOf(b.peak) : 99) || b.max - a.max)
     else x = [...x].sort((a, b) => a.start - b.start)
     return x
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [genes, show, sort, group, meta])
+  }, [genes, show, sort, group, meta, candidates])
 
   const globalMax = useMemo(() => Math.max(1, ...shown.map((g) => g.max)), [shown])
   const level = (g: GeneExpr, v: number) => {
@@ -48,12 +52,16 @@ export default function ExpressionHeatmap({ genes, meta, filename, notes }: {
   }
   const nExpr = genes.filter((g) => g.peak !== null).length
   const nGrain = genes.filter((g) => g.grainPref).length
+  const nCand = candidates ? genes.filter((g) => cand(g.id)).length : 0
+  const candText = (es: CandidateEntry[]) => es.map((e) => `${e[0]}${e[1] ? ` (${e[1]})` : ''}${e[5] ? ' [v1.0 id]' : ''}: ${e[2]}`).join('\n')
 
   const csv = () => downloadCSV(filename, shown.map((g) => {
     const o: Record<string, unknown> = { gene_id: g.id, chromosome: g.chr, start: g.start, end: g.end, strand: g.strand }
     meta.tissues.forEach((t, i) => { o[`tpm_${t.replace(/[^a-z0-9]+/gi, '_')}`] = g.tpm[i] })
     o.max_tpm = g.max; o.peak_group = g.peak ?? ''; o.tau = g.tau ?? ''; o.grain_preferential = g.grainPref ? 1 : 0
     if (notes?.[g.id]) o.note = notes[g.id]
+    const c = cand(g.id)
+    if (candidates) o.reported_candidate_for = c ? c.map((e) => `${e[0]}${e[1] ? ` (${e[1]})` : ''} - ${e[2]}`).join(' | ') : ''
     return o
   }))
 
@@ -64,12 +72,14 @@ export default function ExpressionHeatmap({ genes, meta, filename, notes }: {
       <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
         <span className="text-wheat-700 tabular-nums">
           {genes.length.toLocaleString()} genes · {nExpr.toLocaleString()} expressed (≥ 1 TPM) · {nGrain.toLocaleString()} grain-preferential
+          {candidates && <> · <strong className="text-wheat-900">{nCand.toLocaleString()}</strong> reported as candidate genes</>}
         </span>
         <span className="flex-1" />
         <label className="flex items-center gap-1 whitespace-nowrap">Show
           <select className="input w-auto py-1" value={show} onChange={(e) => setShow(e.target.value as Show)}>
             <option value="expressed">expressed genes</option>
             <option value="grain">grain-preferential</option>
+            {candidates && <option value="candidate">reported candidate genes</option>}
             <option value="all">all genes</option>
           </select>
         </label>
@@ -136,6 +146,11 @@ export default function ExpressionHeatmap({ genes, meta, filename, notes }: {
                       {g.max.toLocaleString()} · <span className="text-wheat-900">{g.peak ?? 'not expressed'}</span>
                       {g.grainPref && <span className="ml-1 rounded bg-green-100 px-1 text-green-800">grain-pref.</span>}
                       <span className="ml-2 text-wheat-500">{g.chr}:{(g.start / 1e6).toFixed(2)} Mb</span>
+                      {cand(g.id) && (
+                        <span className="ml-2 cursor-help rounded border border-amber-300 bg-amber-50 px-1 text-amber-900" title={candText(cand(g.id)!)}>
+                          candidate: {Array.from(new Set(cand(g.id)!.map((e) => e[0]))).join('; ')}
+                        </span>
+                      )}
                       {notes?.[g.id] && <span className="ml-2 text-amber-700">{notes[g.id]}</span>}
                     </td>
                   </tr>
