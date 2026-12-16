@@ -4,13 +4,15 @@ import { Search } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import ExpressionHeatmap from '../components/ExpressionHeatmap'
 import {
-  ExprMeta, GeneExpr, MAX_REGION_BP, exprMeta, findGenes, genesIn, parseRegion, regionText,
+  CandidateIndex, ExprMeta, GeneExpr, MAX_REGION_BP, candidateGenes, candidateIndex, candidateTraits,
+  exprMeta, findGenes, genesIn, parseRegion, regionText,
 } from '../lib/expression'
 
 const EXAMPLES: { label: string; params: Record<string, string> }[] = [
   { label: '1BS prolamin cluster (4.9–5.2 Mb)', params: { region: '1B:4900000-5200000', label: '1BS prolamin cluster' } },
   { label: 'Gene list', params: { genes: 'TraesCS1D02G001200, TraesCS1B02G010400, TraesCS6A02G049800' } },
   { label: '6A, 25–26 Mb', params: { region: '6A:25-26 Mb' } },
+  { label: 'Candidate genes for quality traits', params: { candidates: 'Quality traits' } },
 ]
 
 /**
@@ -22,6 +24,8 @@ export default function ExpressionPage() {
   const region = params.get('region') ?? ''
   const geneParam = params.get('genes') ?? ''
   const label = params.get('label') ?? ''
+  const candTrait = params.get('candidates') ?? ''
+  const [cidx, setCidx] = useState<CandidateIndex | null>(null)
   const [text, setText] = useState(region || geneParam)
   const [meta, setMeta] = useState<ExprMeta | null>(null)
   const [genes, setGenes] = useState<GeneExpr[] | null>(null)
@@ -30,16 +34,22 @@ export default function ExpressionPage() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
 
-  useEffect(() => { exprMeta().then(setMeta).catch((e) => setError(String(e))) }, [])
+  useEffect(() => {
+    exprMeta().then(setMeta).catch((e) => setError(String(e)))
+    candidateIndex().then(setCidx).catch(() => setCidx({ genes: {}, summary: {} }))
+  }, [])
   useEffect(() => { setText(region || geneParam) }, [region, geneParam])
 
   useEffect(() => {
     let live = true
     setGenes(null); setMessages([]); setNotes({}); setError(null)
-    if (!region && !geneParam) return
+    if (!region && !geneParam && !candTrait) return
     setLoading(true)
     const run = async () => {
-      if (region) {
+      if (candTrait) {
+        const g = await candidateGenes(candTrait === 'all' ? undefined : candTrait)
+        if (live) setGenes(g)
+      } else if (region) {
         const r = parseRegion(region)
         if (!r) throw new Error(`"${region}" is not a region. Write it as 1A:100000000-105000000 or 1A:100-105 Mb.`)
         if (r.end - r.start > MAX_REGION_BP) throw new Error(`The interval is ${((r.end - r.start) / 1e6).toFixed(1)} Mb. Intervals wider than ${MAX_REGION_BP / 1e6} Mb hold too many genes to point to candidates; narrow it down.`)
@@ -59,7 +69,7 @@ export default function ExpressionPage() {
     }
     run().catch((e) => live && setError(e.message ?? String(e))).finally(() => live && setLoading(false))
     return () => { live = false }
-  }, [region, geneParam])
+  }, [region, geneParam, candTrait])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
@@ -97,6 +107,24 @@ export default function ExpressionPage() {
         </div>
       </form>
 
+      {cidx && (
+        <div className="card mb-4">
+          <label className="mb-1 block text-xs font-medium uppercase tracking-wider text-wheat-600" htmlFor="cand-trait">Reported candidate genes by trait</label>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <select id="cand-trait" className="input w-auto" value={candTrait}
+              onChange={(e) => setParams(e.target.value ? { candidates: e.target.value } : {})}>
+              <option value="">Choose a trait…</option>
+              <option value="all">All traits ({Object.keys(cidx.genes).length.toLocaleString()} genes)</option>
+              {candidateTraits(cidx).map(([t, n]) => <option key={t} value={t}>{t} ({n.toLocaleString()})</option>)}
+            </select>
+            <span className="text-wheat-600">
+              Gene models that the source studies proposed as candidate genes (from the{' '}
+              <Link className="underline" to="/data/candidate-genes">Candidate genes</Link> table), with their expression.
+            </span>
+          </div>
+        </div>
+      )}
+
       {r && (
         <div className="mb-3 rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
           <strong>{label || 'Region'}</strong> · {r.chr}:{(r.start / 1e6).toFixed(2)}–{(r.end / 1e6).toFixed(2)} Mb on IWGSC RefSeq v1.0.
@@ -114,8 +142,9 @@ export default function ExpressionPage() {
       {loading && <p className="text-sm text-wheat-600">Loading expression data…</p>}
       {genes && meta && !loading && (
         genes.length
-          ? <ExpressionHeatmap genes={genes} meta={meta} notes={notes}
-              filename={`wheatqtldb_expression_${r ? regionText(r).replace(/[:]/g, '_') : 'genes'}.csv`} />
+          ? <ExpressionHeatmap key={`${region}|${geneParam}|${candTrait}`} genes={genes} meta={meta} notes={notes}
+              candidates={cidx?.genes} initialShow={candTrait ? 'all' : 'expressed'}
+              filename={`wheatqtldb_expression_${r ? regionText(r).replace(/[:]/g, '_') : candTrait ? `candidates_${candTrait.replace(/\W+/g, '_')}` : 'genes'}.csv`} />
           : <p className="text-sm text-wheat-600">No high-confidence gene found.</p>
       )}
 
@@ -133,6 +162,16 @@ export default function ExpressionPage() {
             1 TPM in at least one tissue and {meta.n_grain_preferential.toLocaleString()} are grain-preferential.
             The full table is on the <Link className="underline" to="/downloads">Downloads</Link> page.
           </p>
+          {cidx?.summary?.genes !== undefined && (
+            <p className="mt-2">
+              Reported candidate genes: {cidx.summary.genes.toLocaleString()} gene models from the Candidate genes table are
+              marked. RefSeq v1.1 ids are matched exactly ({(cidx.summary.matched_v11 ?? 0).toLocaleString()}); v1.0 ids
+              are matched to the v1.1 id with the same number ({(cidx.summary.matched_v10_by_number ?? 0).toLocaleString()},
+              flagged). {(cidx.summary.refseq_v21_not_mapped ?? 0).toLocaleString()} RefSeq v2.1 ids, which are numbered
+              differently, and {(cidx.summary.low_confidence_skipped ?? 0).toLocaleString()} low-confidence models are not
+              mapped. Candidate genes recorded only as a symbol or a function cannot be placed on a gene model and are not shown here.
+            </p>
+          )}
         </section>
       )}
     </div>

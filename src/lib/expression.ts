@@ -155,3 +155,36 @@ export function recordRegion(chromosome?: string, ...fields: (string | undefined
 }
 
 export const regionText = (r: Region) => `${r.chr}:${r.start}-${r.end}`
+
+/** A reported candidate gene: [trait, QTL name, reference, doi, candidate-gene id, matched from v1.0 id 0/1]. */
+export type CandidateEntry = [string, string, string, string, string, number]
+export type CandidateIndex = { genes: Record<string, CandidateEntry[]>; summary: Record<string, number> }
+
+export const candidateIndex = () => getJSON<CandidateIndex>('candidates.json')
+
+/** Every candidate gene (optionally of one trait) with its expression. */
+export async function candidateGenes(trait?: string): Promise<GeneExpr[]> {
+  const idx = await candidateIndex()
+  const ids = Object.entries(idx.genes)
+    .filter(([, es]) => !trait || es.some((e) => e[0].split(/;\s*/).includes(trait)))
+    .map(([id]) => id)
+  const byChr = new Map<string, Set<string>>()
+  ids.forEach((id) => {
+    const c = chrOfGene(id)
+    if (c) { if (!byChr.has(c)) byChr.set(c, new Set()); byChr.get(c)!.add(id) }
+  })
+  const parts = await Promise.all(Array.from(byChr.entries()).map(async ([c, set]) =>
+    (await genesOn(c)).filter((g) => set.has(g.id))))
+  return parts.flat()
+}
+
+/** Traits with their number of candidate genes, most first. */
+export function candidateTraits(idx: CandidateIndex): [string, number][] {
+  const m = new Map<string, Set<string>>()
+  Object.entries(idx.genes).forEach(([id, es]) => es.forEach((e) => e[0].split(/;\s*/).forEach((t) => {
+    if (!t) return
+    if (!m.has(t)) m.set(t, new Set())
+    m.get(t)!.add(id)
+  })))
+  return Array.from(m.entries()).map(([t, s]) => [t, s.size] as [string, number]).sort((a, b) => b[1] - a[1])
+}
