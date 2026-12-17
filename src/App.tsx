@@ -15,6 +15,7 @@ import ConvertPage from './pages/ConvertPage'
 import QTLPage from './pages/QTLPage'
 import MultiTraitQTLPage from './pages/MultiTraitQTLPage'
 import MetaQTLPage from './pages/MetaQTLPage'
+import HotspotsPage from './pages/HotspotsPage'
 import Map from './pages/Map'
 import EpistaticPage from './pages/EpistaticPage'
 import CandidateGenesPage from './pages/CandidateGenesPage'
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="/data/qtl" element={<QTLPage />} />
         <Route path="/data/multi-trait" element={<MultiTraitQTLPage />} />
         <Route path="/data/metaqtl" element={<MetaQTLPage />} />
+        <Route path="/hotspots" element={<HotspotsPage />} />
         <Route path="/map" element={<Map />} />
         <Route path="/data/linkage-maps" element={<LinkageMapsPage />} />
         <Route path="/data/epistatic" element={<EpistaticPage />} />

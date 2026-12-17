@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom'
-import { Database, GitBranch, Network, Dna, Map as MapIcon, Layers, BookOpen, BarChart3, ArrowRightLeft } from 'lucide-react'
+import { Database, GitBranch, Network, Dna, Map as MapIcon, Layers, BookOpen, BarChart3, ArrowRightLeft, Flame } from 'lucide-react'
 import PageHero from '../components/PageHero'
 
 const items = [
   { to: '/data/qtl', icon: Database, title: 'QTL', desc: 'QTL/MTA records from interval mapping and GWAS.' },
   { to: '/data/multi-trait', icon: Layers, title: 'Multi-trait QTL', desc: 'Pleiotropic loci reported against 2+ co-mapped traits: curated files and loci co-mapped within studies for all traits.' },
   { to: '/data/metaqtl', icon: GitBranch, title: 'MetaQTL', desc: 'Consensus QTL regions across studies.' },
+  { to: '/hotspots', icon: Flame, title: 'QTL hotspots', desc: '2-Mb windows where more independent studies map QTL than chance would give, with the genes inside.' },
   { to: '/data/epistatic', icon: Network, title: 'Epistatic QTL', desc: 'QTL × QTL interactions.' },
   { to: '/data/candidate-genes', icon: Dna, title: 'Candidate Genes', desc: 'Genes underlying QTL regions.' },
   { to: '/expression', icon: BarChart3, title: 'Gene expression', desc: 'Expression of wheat genes in 32 tissues across development, by gene or for the genes in a QTL interval.' },

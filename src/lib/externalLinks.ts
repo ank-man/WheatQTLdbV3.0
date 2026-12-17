@@ -197,9 +197,22 @@ export function loadVerifiedAccessions(): Promise<Set<string>> {
  *  - a GenBank accession verified as a Triticeae sequence -> NCBI Nucleotide.
  * Other marker names (SSR, DArT, array SNP names) have no reliable public page and are shown as text.
  */
-export function markerLinks(raw: string | null | undefined, chromosome?: string, ok: Set<string> = verified ?? new Set()): MarkerLink[] {
+// Studies whose bare numbers in the markers field are marker IDs (DArTseq clone numbers), not positions
+// (public/data/position_flags.json, from scripts/wheat_regions.py).
+let idStudies: Set<string> | null = null
+let idP: Promise<Set<string>> | null = null
+export function loadIdStudies(): Promise<Set<string>> {
+  if (idStudies) return Promise.resolve(idStudies)
+  idP ??= fetch(`${import.meta.env.BASE_URL}data/position_flags.json`).then((r) => (r.ok ? r.json() : {}))
+    .then((j: Record<string, string[]>) => (idStudies = new Set(Object.entries(j).filter(([, f]) => f.includes('associated_markers')).map(([k]) => k))))
+    .catch(() => (idStudies = new Set()))
+  return idP
+}
+
+export function markerLinks(raw: string | null | undefined, chromosome?: string, ok: Set<string> = verified ?? new Set(), numbersAreIds = false): MarkerLink[] {
   const s = String(raw ?? '').trim()
   if (!s) return []
+  if (numbersAreIds && /^[\d\s,.\-–~]+$/.test(s)) return [{ label: s, url: null, title: 'Marker ID (not a position)', ncbi: null }]
   const chr = String(chromosome ?? '').toUpperCase().replace(/^CHR/, '').trim()
   const iv = s.replace(/,/g, '').match(/^\s*(\d{5,})\s*(?:[-–~]|to)\s*(\d{5,})\s*$/)
   if (iv && /^[1-7][ABD]$/.test(chr)) {

@@ -43,7 +43,7 @@ const withinColumns: ColumnDef<WithinStudyRecord, any>[] = [
   {
     accessorKey: 'associated_markers',
     header: () => <GlossaryHeader label="Shared marker / interval" term="associated_markers" />,
-    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} reference={row.original.reference} />,
   },
   { id: 'n_traits', header: 'Traits (n)', accessorFn: (r) => Number(r.n_traits) },
   {
@@ -84,7 +84,7 @@ const columns: ColumnDef<MTRow, any>[] = [
   {
     accessorKey: 'associated_markers',
     header: () => <GlossaryHeader label="Markers" term="associated_markers" />,
-    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} reference={row.original.reference} />,
   },
   { accessorKey: 'pve', header: () => <GlossaryHeader label="PVE / R²" term="pve" /> },
   {

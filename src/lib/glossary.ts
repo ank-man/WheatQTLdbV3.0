@@ -6,6 +6,7 @@ export const GLOSSARY = {
   qtl: 'Quantitative Trait Locus (QTL): a chromosomal region containing genetic variation associated with a measurable trait, identified by linkage between molecular markers and phenotype in a segregating population (interval mapping).',
   mta: 'Marker–Trait Association (MTA): a marker (typically a SNP) statistically associated with a trait via genome-wide association study (GWAS), rather than interval mapping in a bi-parental population. WheatQTLdb records QTL and MTA together.',
   metaqtl: 'MetaQTL: a consensus interval derived by projecting and clustering overlapping QTL from multiple independent studies onto a common map, narrowing the likely causal region shared across studies.',
+  hotspot: 'QTL hotspot: a run of 2-Mb windows (IWGSC RefSeq v1.0) in which significantly more independent studies map QTL than expected when each study\'s loci are placed at random (permutation test, Benjamini-Hochberg q < 0.01).',
   epistatic: 'Epistatic QTL: a pair of loci whose combined effect on a trait deviates from the sum of their individual (additive) effects, detected by two-locus interaction analysis.',
   trait: 'Trait: the phenotype under genetic study (e.g. grain yield, drought tolerance, grain protein content), as reported by the original publication.',
   parameter: 'Parameter: the specific measurement or sub-trait scored (e.g. "1000-grain weight", "days to heading") underlying the broader trait category.',

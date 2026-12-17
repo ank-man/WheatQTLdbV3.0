@@ -17,7 +17,8 @@ function loadCounts(): Promise<Counts> {
  * "Genes" link from a QTL / MetaQTL row to the ranked genes and expression of
  * its physical interval, with the number of genes inside (precomputed by
  * scripts/build_interval_counts.py). Shown only for a base-pair or Mb interval
- * up to 30 Mb that fits on the chromosome; cM positions get a dash.
+ * up to 30 Mb that fits on the chromosome; cM positions, and numbers that are marker
+ * IDs for that study, get a dash.
  */
 export default function ExpressionLink({ id, chromosome, label, trait, fields, candidate }: {
   id?: string; chromosome?: string; label: string; trait?: string; fields: (string | undefined)[]
@@ -29,6 +30,9 @@ export default function ExpressionLink({ id, chromosome, label, trait, fields, c
   const r = recordRegion(chromosome, ...fields)
   if (!r) return <span className="text-wheat-300" aria-label="no physical interval">—</span>
   const v = id ? c?.[id] : undefined
+  // the precomputed counts also hold the study-level check of numeric fields (marker IDs mistaken for
+  // positions, scripts/wheat_regions.py): an id missing from a loaded table has no usable interval
+  if (id && c && !v) return <span className="text-wheat-300" aria-label="no physical interval">—</span>
   const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}${trait ? `&trait=${encodeURIComponent(trait)}` : ''}${candidate?.trim() ? `&cg=${encodeURIComponent(candidate.trim().slice(0, 600))}` : ''}`
   return (
     <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"

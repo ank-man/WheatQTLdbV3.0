@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { loadVerifiedAccessions, markerLinks } from '../lib/externalLinks'
+import { loadIdStudies, loadVerifiedAccessions, markerLinks } from '../lib/externalLinks'
 
 const SHOWN = 4
 
@@ -9,10 +9,12 @@ const SHOWN = 4
  * Nucleotide (only those verified as Triticeae records), base-pair intervals and
  * position-named SNPs to Ensembl Plants; other marker names are shown as text.
  */
-export default function MarkerCell({ value, chromosome }: { value?: string | null; chromosome?: string }) {
+export default function MarkerCell({ value, chromosome, reference }: { value?: string | null; chromosome?: string; reference?: string }) {
   const [ok, setOk] = useState<Set<string> | null>(null)
   useEffect(() => { let live = true; loadVerifiedAccessions().then((v) => live && setOk(v)); return () => { live = false } }, [])
-  const links = markerLinks(value, chromosome, ok ?? undefined)
+  const [ids, setIds] = useState<Set<string> | null>(null)
+  useEffect(() => { let live = true; loadIdStudies().then((v) => live && setIds(v)); return () => { live = false } }, [])
+  const links = markerLinks(value, chromosome, ok ?? undefined, !!reference && !!ids?.has(reference.trim()))
   if (!links.length) return <span className="text-wheat-300" aria-label="not reported">—</span>
   return (
     <span className="inline-flex max-w-[28rem] flex-wrap items-center gap-x-2 gap-y-0.5" title={String(value ?? '')}>
