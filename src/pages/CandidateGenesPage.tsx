@@ -1,4 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table'
+import { GeneStrip } from '../components/ExprProfile'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Dna, MapPin, BarChart3 } from 'lucide-react'
 import { chrOfGene } from '../lib/expression'
@@ -59,6 +60,7 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
         ? String(r.gene).split(/[;,\s]+/).map((x) => x.replace(/^\((?:HC|LC)\)/, '').split('.')[0])
             .filter((x) => /^TraesCS[1-7][ABD]0[12]G\d{6}$/i.test(x) && chrOfGene(x))
         : []
+      if (ids.length === 1) return <GeneStrip id={ids[0]} />
       return ids.length ? (
         <Link to={`/expression?genes=${encodeURIComponent(ids.join(','))}`}
           className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"

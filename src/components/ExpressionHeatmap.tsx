@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { openGene } from './ExprProfile'
 import { Download, ExternalLink } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
 import { CandidateEntry, ExprMeta, GeneExpr } from '../lib/expression'
@@ -133,7 +134,8 @@ export default function ExpressionHeatmap({ genes, meta, filename, notes, candid
                 return (
                   <tr key={g.id}>
                     <td className="sticky left-0 bg-white pl-2 pr-2 font-mono whitespace-nowrap">
-                      {url ? <a className="inline-flex items-center gap-1 underline decoration-wheat-300" href={url} target="_blank" rel="noreferrer" title="Open in Ensembl Plants">{g.id}<ExternalLink className="h-3 w-3 text-wheat-400" /></a> : g.id}
+                      <button type="button" className="underline decoration-wheat-300 hover:decoration-wheat-800" onClick={() => openGene(g.id)} title="Gene card: annotation and expression in 32 tissues">{g.id}</button>
+                      {url && <a className="ml-1 inline-flex align-middle text-wheat-400 hover:text-wheat-800" href={url} target="_blank" rel="noreferrer" title="Open in Ensembl Plants"><ExternalLink className="h-3 w-3" /></a>}
                     </td>
                     {g.tpm.map((v, i) => (
                       <td key={i} className="h-4 w-6 min-w-6 p-0"
