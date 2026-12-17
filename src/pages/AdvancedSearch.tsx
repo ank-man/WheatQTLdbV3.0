@@ -7,7 +7,9 @@ import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
 import MarkerCell from '../components/MarkerCell'
-import ExpressionLink from '../components/ExpressionLink'
+import ExpressionLink, { loadCounts } from '../components/ExpressionLink'
+import LocusPanel from '../components/LocusPanel'
+import { Region, chrOfGene, findGenes, recordRegion } from '../lib/expression'
 import CandidateGeneCell from '../components/CandidateGeneCell'
 import { useCSV } from '../lib/useCSV'
 import { QTLRecord, EpistaticRecord, MetaQTLRecord, CandidateGeneRecord } from '../lib/types'
@@ -146,6 +148,25 @@ type Tab = 'qtl' | 'epistatic' | 'metaqtl' | 'genes'
 
 const BOOLEAN_FILTERS: (keyof Filters)[] = ['hasCandidateGene', 'multiTraitOnly']
 
+/**
+ * A query that names a place rather than words: a region ("6A:580-590", "6A:580-590 Mb", "6A:580000000-590000000")
+ * or a RefSeq gene id. Bare numbers below 2,000 are read as Mb, since no QTL interval is that short in bp.
+ */
+export function parseLocus(raw: string): { region: Region; gene?: string } | null {
+  const s = raw.replace(/,/g, '').trim()
+  const g = s.match(/^TraesCS[1-7][ABD]0[12]G\d{6}$/i)
+  if (g) return { region: { chr: chrOfGene(s)!, start: 0, end: 0 }, gene: s }
+  const m = s.match(/^(?:chr)?([1-7][ABD])\s*[: ]\s*([\d.]+)\s*(?:[-–]\s*([\d.]+))?\s*(mb|kb|bp)?$/i)
+  if (!m) return null
+  const a0 = parseFloat(m[2]), b0 = m[3] ? parseFloat(m[3]) : a0
+  const unit = (m[4] || (Math.max(a0, b0) < 2000 ? 'mb' : 'bp')).toLowerCase()
+  const k = unit === 'mb' ? 1e6 : unit === 'kb' ? 1e3 : 1
+  let a = Math.min(a0, b0) * k, b = Math.max(a0, b0) * k
+  if (a === b) { a -= 1e6; b += 1e6 }
+  return { region: { chr: m[1].toUpperCase(), start: Math.max(0, Math.round(a)), end: Math.round(b) } }
+}
+const overlaps = (r: Region | null, q: Region) => !!r && r.chr === q.chr && r.start < q.end && r.end > q.start
+
 export default function AdvancedSearch() {
   const { data: records, loading, error } = useCSV<QTLRecord>('qtl.csv')
   const epi = useCSV<EpistaticRecord>('epistatic.csv')
@@ -221,6 +242,23 @@ export default function AdvancedSearch() {
   }, [data.length, f, majorOpts, traitOpts, subTraitOpts, speciesOpts, chrOpts])
 
   const intent = useMemo(() => parseQuery(f.q), [f.q])
+  // Region / gene queries: resolve the gene's position, and load the table of usable intervals (records
+  // whose numbers are marker IDs for their study are absent from it).
+  const locus0 = useMemo(() => parseLocus(f.q), [f.q])
+  const [locus, setLocus] = useState<{ region: Region; gene?: string; found?: boolean } | null>(null)
+  const [valid, setValid] = useState<Record<string, unknown> | null>(null)
+  useEffect(() => {
+    let live = true
+    if (!locus0) { setLocus(null); return }
+    loadCounts().then((c) => live && setValid(c))
+    if (!locus0.gene) { setLocus(locus0); return }
+    findGenes([locus0.gene]).then(([h]) => live && setLocus(h.gene
+      ? { region: { chr: h.gene.chr, start: h.gene.start, end: h.gene.end }, gene: h.gene.id, found: true }
+      : { ...locus0, found: false }))
+    return () => { live = false }
+  }, [locus0])
+  const inLocus = (id: string, chr?: string, ...fields: (string | undefined)[]) =>
+    !!locus && !!valid && id in valid && overlaps(recordRegion(chr, ...fields), locus.region)
 
   const filtered = useMemo(() => {
     // An interaction query ("epistasis", "QTL x QTL") has no single-locus answer.
@@ -247,14 +285,19 @@ export default function AdvancedSearch() {
       }
       if ((f.hasCandidateGene || intent.gene) && !String(r.candidate_gene ?? '').trim()) return false
       if (f.multiTraitOnly && !isMultiTraitQTL(r)) return false
-      if (q) {
+      if (locus0) {
+        // a gene id also matches records that name it as their candidate
+        const named = locus0.gene && String(r.candidate_gene ?? '').toLowerCase().includes(locus0.gene.toLowerCase())
+        if (!named && !inLocus(r.id, r.chromosome, r.position_interval, r.associated_markers)) return false
+      } else if (q) {
         const blob = [r.qtl_name, r.category, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference, r.cross, r.population]
           .map((x) => String(x ?? '').toLowerCase()).join(' ')
         if (!blob.includes(q)) return false
       }
       return true
     })
-  }, [data, f, intent])
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, f, intent, locus, valid])
 
   // The same free text, chromosome and subgenome, applied to the other datasets.
   const chrOk = (c?: string) =>
@@ -289,9 +332,11 @@ export default function AdvancedSearch() {
   const metaRows = useMemo(() => {
     if (intent.epistatic || intent.gene) return [] as MetaQTLRecord[]
     return meta.data.filter((r) => speciesMatches(r.species, f.species) && chrOk(r.chromosome) && traitOk(r) &&
-      (!intent.text || blobOf(r.mqtl_name, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference).includes(intent.text)))
+      (locus0 ? inLocus(r.id, r.chromosome, r.position_interval, r.associated_markers)
+        || (!!locus0.gene && String(r.candidate_gene ?? '').toLowerCase().includes(locus0.gene.toLowerCase()))
+        : !intent.text || blobOf(r.mqtl_name, r.trait, r.parameter, r.associated_markers, r.candidate_gene, r.reference).includes(intent.text)))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [meta.data, f, intent])
+  }, [meta.data, f, intent, locus, valid])
 
   const geneRows = useMemo(() => {
     if (intent.epistatic) return [] as CandidateGeneRecord[]
@@ -325,7 +370,7 @@ export default function AdvancedSearch() {
       <PageHero
         eyebrow="Search"
         title="Advanced Search"
-        subtitle="Combine free text with categorical and numeric filters. Results are shown for QTL/MTA, epistatic (QTL × QTL) pairs, MetaQTL and candidate genes; interaction queries such as epistasis, QTL x QTL or QTL x gene are understood."
+        subtitle="Combine free text with categorical and numeric filters. Results are shown for QTL/MTA, epistatic (QTL × QTL) pairs, MetaQTL and candidate genes; a region (6A:580-590 Mb) or gene ID (TraesCS2B02G008900) finds the QTL whose physical interval covers it; interaction queries such as epistasis, QTL x QTL or QTL x gene are understood."
         variant="side"
       />
       <AsyncBoundary loading={loading} error={error}>
@@ -339,7 +384,7 @@ export default function AdvancedSearch() {
 
           <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
             <Field label="Free-text">
-              <input className="input" placeholder="QTL, marker, gene, reference, or e.g. epistasis, QTL x QTL…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
+              <input className="input" placeholder="QTL, marker, gene ID, region (6A:580-590 Mb), reference, epistasis, QTL x QTL…" value={f.q} onChange={(e) => setF({ ...f, q: e.target.value })} />
             </Field>
             <Field label="Species">
               <Select value={f.species} onChange={(v) => setF({ ...f, species: v })} options={speciesOpts} />
@@ -385,6 +430,8 @@ export default function AdvancedSearch() {
             </Field>
           </div>
         </div>
+
+        {locus0 && <LocusPanel locus={locus} query={f.q} nQtl={filtered.length} nMeta={metaRows.length} />}
 
         <div className="mb-3 inline-flex flex-wrap rounded border border-wheat-200 bg-wheat-100 p-1">
           {([

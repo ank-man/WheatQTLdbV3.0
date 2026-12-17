@@ -107,7 +107,7 @@ export default function Home() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search QTL, trait, marker, gene, reference…"
+              placeholder="QTL, trait, marker, gene ID, region (6A:580-590 Mb), reference…"
               className="min-w-0 flex-1 bg-transparent px-1 py-2 text-base outline-none placeholder:text-wheat-500"
               aria-label="Search WheatQTLdb"
             />
@@ -118,7 +118,7 @@ export default function Home() {
 
           <div className="mt-3 flex flex-wrap items-center justify-center gap-2 text-xs text-wheat-600 animate-fade-up" style={{ animationDelay: '.2s' }}>
             <span>Try</span>
-            {['Drought', 'Rht-B1', 'Fhb1', 'Grain yield', 'Heat tolerance'].map((t) => (
+            {['Drought', 'Rht-B1', 'Fhb1', '6A:580-590 Mb', 'TraesCS2B02G008900', 'epistasis'].map((t) => (
               <button
                 key={t}
                 onClick={() => navigate(`/search?q=${encodeURIComponent(t)}`)}
