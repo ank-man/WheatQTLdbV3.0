@@ -91,19 +91,20 @@ export default function Home() {
   return (
     <div className="space-y-14">
       {/* HERO */}
-      <section className="relative -mx-4 -mt-8 overflow-hidden border-b border-wheat-200 bg-white">
+      <section className="relative mx-[calc(50%-50vw)] -mt-8 overflow-hidden border-b border-wheat-200 bg-white">
         {/* Field photograph behind the hero. The wash over it is heavy enough
             for the text to keep its contrast, and fades to white at the bottom
             so the counts sit on a clean surface. */}
         <img src={heroImg} alt="" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-white/80 via-white/75 to-white" />
         <div className="relative mx-auto flex max-w-3xl flex-col items-center px-4 pb-12 pt-16 text-center sm:pt-24">
+          <img src={`${import.meta.env.BASE_URL}images/logos/wheatqtldb-mark.svg`} alt="" className="mb-5 h-16 w-16 rounded-2xl shadow-lg shadow-green-900/20 ring-4 ring-white animate-fade-up" />
           <span className="badge animate-fade-up">
             <span className="mr-1 inline-flex h-2 w-2 rounded-full bg-green-600" />
             Version 3.0 · curated from the published literature
           </span>
           <h1 className="mt-6 font-serif text-5xl font-bold leading-[1.05] tracking-tight text-wheat-900 sm:text-7xl animate-fade-up" style={{ animationDelay: '.05s' }}>
-            WheatQTLdb <span className="text-green-700">V3.0</span>
+            Wheat<span className="text-amber-600">QTL</span><span className="text-green-700">db</span> <span className="align-top text-2xl font-semibold text-wheat-500 sm:text-3xl">V3.0</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-wheat-800 animate-fade-up" style={{ animationDelay: '.1s' }}>
             A manually curated, open-access database of <strong className="text-wheat-900">QTL</strong>,{' '}
@@ -149,7 +150,7 @@ export default function Home() {
 
         {/* Live counts, read from the data files */}
         <div className="relative mx-auto max-w-5xl px-4 pb-12">
-          <dl className="grid grid-cols-2 divide-wheat-200 overflow-hidden rounded-2xl border border-wheat-200 bg-white shadow-sm sm:grid-cols-5 sm:divide-x">
+          <dl className="grid grid-cols-2 divide-wheat-200 overflow-hidden rounded-2xl border border-wheat-200 bg-white shadow-[0_12px_40px_-20px_rgba(22,101,52,0.35)] sm:grid-cols-5 sm:divide-x">
             <Stat label="QTL / MTA records" value={stats.qtl} loading={qtl.loading} to="/data/qtl" />
             <Stat label="MetaQTLs" value={stats.mqtl} loading={mqtl.loading} to="/data/metaqtl" />
             <Stat label="Epistatic QTL pairs" value={stats.epi} loading={epi.loading} to="/data/epistatic" />
@@ -202,7 +203,7 @@ export default function Home() {
       {/* BROWSE BY CHROMOSOME */}
       <section>
         <SectionHeader title="Browse by chromosome" to="/map" linkLabel="Genome map" />
-        <div className="rounded-2xl border border-wheat-200 bg-white px-4 py-6">
+        <div className="card px-4 py-6">
           <div className="mx-auto max-w-4xl overflow-x-auto">
             <MiniIdeogram onSelect={(chr) => navigate(`/search?chromosome=${chr}`)} />
           </div>
@@ -224,8 +225,8 @@ export default function Home() {
       )}
 
       {/* CITATION */}
-      <section className="rounded-2xl border border-wheat-200 bg-wheat-100 p-6 sm:p-8">
-        <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-wheat-600">How to cite</h2>
+      <section className="hero-grain rounded-2xl border border-amber-200/70 bg-gradient-to-br from-amber-50 via-white to-green-50 p-6 sm:p-8">
+        <h2 className="eyebrow">How to cite</h2>
         <p className="mt-3 max-w-3xl text-sm leading-relaxed text-wheat-800">{CITATION}</p>
         <p className="mt-2 max-w-3xl text-sm leading-relaxed text-wheat-700">
           Singh K, Batra R, Sharma S, et al. <em>WheatQTLdb: a QTL database for wheat.</em>{' '}
@@ -249,7 +250,7 @@ export default function Home() {
 function Stat({ label, value, loading, to }: { label: string; value: number; loading: boolean; to: string }) {
   return (
     <Link to={to} className="group block px-5 py-5 text-left transition hover:bg-wheat-100">
-      <dd className="text-3xl font-semibold tabular-nums tracking-tight text-wheat-900">
+      <dd className="font-serif text-3xl font-bold tabular-nums tracking-tight text-green-800">
         {loading ? <span className="inline-block h-8 w-20 animate-pulse rounded bg-wheat-200" /> : value.toLocaleString()}
       </dd>
       <dt className="mt-1 text-xs font-medium uppercase tracking-wider text-wheat-500 group-hover:text-green-700">{label}</dt>
@@ -260,7 +261,7 @@ function Stat({ label, value, loading, to }: { label: string; value: number; loa
 function SectionHeader({ title, to, linkLabel }: { title: string; to: string; linkLabel: string }) {
   return (
     <div className="mb-4 flex items-baseline justify-between">
-      <h2 className="text-2xl font-bold tracking-tight text-wheat-900">{title}</h2>
+      <h2 className="relative pb-2 font-serif text-2xl font-bold tracking-tight text-wheat-900 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-10 after:rounded after:bg-amber-500">{title}</h2>
       <Link to={to} className="inline-flex items-center gap-1 text-sm font-medium text-green-700 hover:underline">
         {linkLabel} <ArrowRight className="h-3.5 w-3.5" />
       </Link>

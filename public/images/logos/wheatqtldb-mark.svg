@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="WheatQTLdb">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#166534"/><stop offset="1" stop-color="#0b3b20"/>
+    </linearGradient>
+    <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#e0a526"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- QTL / LOD peak behind the spike -->
+  <path d="M6 50 C 18 50, 22 47, 27 36 S 33 18, 36 30 S 44 50, 58 50" fill="none" stroke="#86efac" stroke-opacity=".55" stroke-width="2" stroke-linecap="round"/>
+  <!-- rachis -->
+  <path d="M32 58 L32 14" stroke="#f5c451" stroke-width="2.2" stroke-linecap="round"/>
+  <g fill="url(#gr)">
+    <ellipse cx="32" cy="11" rx="3.4" ry="6"/>
+    <ellipse cx="27" cy="20" rx="3.3" ry="6" transform="rotate(-32 27 20)"/>
+    <ellipse cx="37" cy="20" rx="3.3" ry="6" transform="rotate(32 37 20)"/>
+    <ellipse cx="26.6" cy="29" rx="3.4" ry="6.2" transform="rotate(-32 26.6 29)"/>
+    <ellipse cx="37.4" cy="29" rx="3.4" ry="6.2" transform="rotate(32 37.4 29)"/>
+    <ellipse cx="26.4" cy="38" rx="3.4" ry="6.2" transform="rotate(-32 26.4 38)"/>
+    <ellipse cx="37.6" cy="38" rx="3.4" ry="6.2" transform="rotate(32 37.6 38)"/>
+  </g>
+  <!-- awns -->
+  <g stroke="#fde68a" stroke-width="1" stroke-linecap="round" opacity=".85">
+    <path d="M32 5 L32 1.5"/><path d="M24.5 15 L21 9"/><path d="M39.5 15 L43 9"/>
+  </g>
+</svg>
