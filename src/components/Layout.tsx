@@ -80,7 +80,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <ExprDialogHost />
 
       <footer className="border-t border-wheat-200 bg-white pt-10 text-sm text-wheat-700">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
             <div className="flex items-center gap-2 font-semibold text-wheat-900">
               <Wheat className="h-4 w-4 text-wheat-600" /> WheatQTLdb
@@ -107,6 +107,13 @@ export default function Layout({ children }: { children: ReactNode }) {
             { to: '/map', label: 'Genome map' },
             { to: '/links', label: 'Related resources' },
           ]} />
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wider text-wheat-900">Companion resource</div>
+            <a href="https://chibba.agtec.uga.edu/" target="_blank" rel="noreferrer" className="mt-2 block w-fit rounded-lg border border-wheat-200 bg-white p-2 hover:border-green-300">
+              <img src={`${import.meta.env.BASE_URL}images/logos/pgdd.png`} alt="PGDD 2.0" className="h-10 w-auto" loading="lazy" />
+            </a>
+            <p className="mt-2 text-xs text-wheat-600">Synteny and gene duplication for wheat and 2,300+ plant genomes. Gene cards here link to it.</p>
+          </div>
           <FooterCol title="Project" links={[
             { to: '/data/linkage-maps', label: 'Linkage maps' },
   { to: '/publications', label: 'Publications' },

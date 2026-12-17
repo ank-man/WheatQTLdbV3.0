@@ -1,6 +1,7 @@
 import { FormEvent, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, BarChart3, BookOpen, Check, Copy, Database, Layers, Search } from 'lucide-react'
+import { ArrowRight, BarChart3, GitMerge, BookOpen, Check, Copy, Database, Download, Flame, Layers, MapPin, Search } from 'lucide-react'
+import PgddPromo from '../components/PgddPromo'
 import { useCSV } from '../lib/useCSV'
 import { QTLRecord, MetaQTLRecord, EpistaticRecord } from '../lib/types'
 import NewsList from '../components/NewsList'
@@ -20,6 +21,15 @@ const TRAITS = [
   { name: 'Quality traits',  blurb: 'Protein, gluten, sedimentation, dough strength.', color: '#d4a017' },
   { name: 'Developmental',   blurb: 'Heading date, vernalisation, photoperiod.', color: '#0f9178' },
   { name: 'Plant morphology', blurb: 'Plant height, tillers, awns, spike length.', color: '#a05a2c' },
+]
+
+const TOOLS = [
+  { to: '/search?q=6A%3A580-590%20Mb', icon: MapPin, title: 'Search a region or gene', tag: 'new', text: 'Type 6A:580-590 Mb or a TraesCS gene ID to get the QTL and MetaQTL mapped there, the genes inside, overlapping hotspots and synteny links.' },
+  { to: '/hotspots', icon: Flame, title: 'QTL hotspots', tag: 'new', text: '66 regions where more independent studies map QTL than chance would give, with their traits, genes and recurrent candidate genes.' },
+  { to: '/expression', icon: BarChart3, title: 'Gene expression & ranking', tag: 'new', text: 'Genes of any interval ranked by expression in the trait tissues (32 tissues, root to grain), annotation and reported candidates.' },
+  { to: '/map', icon: Layers, title: 'Genome map', text: 'Circos, ideogram and linkage-map views of where QTL and MetaQTL fall on the 21 chromosomes.' },
+  { to: '/data/multi-trait', icon: GitMerge, title: 'Multi-trait QTL', text: 'Pleiotropic loci: curated multi-trait QTL and loci co-mapped for several traits within the same study.' },
+  { to: '/downloads', icon: Download, title: 'Downloads', text: 'Every table as CSV — QTL, MetaQTL, epistatic pairs, hotspots, expression — for R, Python or Excel.' },
 ]
 
 const heroImg = `${import.meta.env.BASE_URL}images/wheat-aerial-field.jpg`
@@ -148,6 +158,26 @@ export default function Home() {
           </dl>
         </div>
       </section>
+
+      {/* TOOLS */}
+      <section>
+        <SectionHeader title="Tools and analyses" to="/tutorial" linkLabel="How to use them" />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {TOOLS.map(({ to, icon: Icon, title, text, tag }) => (
+            <Link key={to} to={to} className="group relative rounded-2xl border border-wheat-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-green-300 hover:shadow-md">
+              <div className="flex items-center gap-3">
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-green-50 text-green-700 ring-1 ring-green-100"><Icon className="h-5 w-5" /></span>
+                <h3 className="font-semibold text-wheat-900">{title}</h3>
+                {tag && <span className="ml-auto rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-800">{tag}</span>}
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-wheat-600">{text}</p>
+              <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-green-700">Open <ArrowRight className="h-3.5 w-3.5 transition group-hover:translate-x-0.5" /></span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <PgddPromo variant="band" />
 
       {/* BROWSE BY TRAIT */}
       <section>

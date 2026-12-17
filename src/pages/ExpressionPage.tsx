@@ -4,6 +4,7 @@ import { Search } from 'lucide-react'
 import PageHero from '../components/PageHero'
 import ExpressionHeatmap from '../components/ExpressionHeatmap'
 import GenePriorityTable from '../components/GenePriorityTable'
+import PgddPromo from '../components/PgddPromo'
 import { convertInterval, ensureChain, liftoverManifest } from '../lib/liftover'
 import {
   CandidateIndex, ExprMeta, GeneExpr, MAX_REGION_BP, candidateGenes, candidateIndex, candidateTraits,
@@ -217,6 +218,7 @@ export default function ExpressionPage() {
           )}
         </section>
       )}
+      <div className="mt-6"><PgddPromo context="Found a candidate gene? See its homoeologs, paralogs and conserved neighbours:" /></div>
     </div>
   )
 }

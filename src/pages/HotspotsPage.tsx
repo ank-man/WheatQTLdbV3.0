@@ -9,6 +9,7 @@ import GlossaryHeader from '../components/GlossaryHeader'
 import { useCSV } from '../lib/useCSV'
 import { CHROMOSOMES } from '../lib/expression'
 import { HeatmapButton } from '../components/ExprProfile'
+import PgddPromo from '../components/PgddPromo'
 
 type Hotspot = {
   hotspot_id: string; chromosome: string; start: string; end: string; size_mb: string
@@ -177,6 +178,7 @@ export default function HotspotsPage() {
             <WindowProfile wins={win.data} chr={chr} thr={s?.threshold_studies ?? null} />
           </section>
           <DataTable data={hs.data} columns={columns} filename="wheatqtldb_hotspots.csv" />
+          <PgddPromo context="Is a hotspot conserved in the A-genome donor or in durum wheat?" />
           <section className="rounded-lg border border-wheat-200 bg-wheat-50 p-4 text-sm text-wheat-800">
             <h2 className="mb-1 font-semibold text-wheat-900">How hotspots are found</h2>
             <ul className="list-disc space-y-1 pl-5">
