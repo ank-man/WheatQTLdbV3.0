@@ -463,35 +463,20 @@ export default function Map() {
             ) : (
               <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
                 <div>
-                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Chromosomes</p>
-                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">
-                    Arc length is proportional to physical length; the tick marks the centromere.
-                  </p>
+                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Read it from the outside in</p>
+                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">Mb scale, chromosomes (the dark tick is the centromere; homoeologous groups 1–7 are separated by wider gaps), hotspots in red, gene density, QTL density, one ring per trait for QTL and then MetaQTL, and links in the centre.</p>
                 </div>
                 <div>
-                  <p className="font-medium text-wheat-800 dark:text-wheat-100">QTL density</p>
-                  <div className="mt-1 flex items-center gap-2">
-                    <div className="h-3 w-24 rounded bg-gradient-to-r from-[hsl(48,90%,82%)] via-[hsl(24,90%,65%)] to-[hsl(0,90%,44%)]" />
-                    <span className="text-xs text-wheat-600 dark:text-wheat-400">low → high</span>
-                  </div>
+                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Is a QTL cluster just gene density?</p>
+                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">Compare the green gene-density histogram with the QTL rings and hotspots: QTL that pile up where genes do are expected; a hotspot in a gene-poor region stands out.</p>
                 </div>
                 <div>
-                  <p className="font-medium text-wheat-800 dark:text-wheat-100">MetaQTL tracks</p>
-                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">
-                    Each trait category gets its own thin ring, matching the manuscript circos figure, so a bar's radial position and colour both encode its trait.
-                  </p>
+                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Conserved across subgenomes?</p>
+                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">The centre ribbons join collinear A–B–D blocks. Choose “Colour blocks by shared MetaQTL trait” to colour a block only when the same trait has MetaQTL on both homoeologues: candidate homoeologous (conserved) loci. Red ribbons are the 4A–5A–7B translocation.</p>
                 </div>
                 <div>
-                  <p className="font-medium text-wheat-800 dark:text-wheat-100">QTL tracks</p>
-                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">
-                    Each trait category gets its own thin ring too (same order as the trait legend below), so a tick's radial position and colour both encode its trait.
-                  </p>
-                </div>
-                <div>
-                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Epistatic links</p>
-                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">
-                    Chords join interacting QTLs, coloured by trait. Toggle “Epistatic links” to enable them.
-                  </p>
+                  <p className="font-medium text-wheat-800 dark:text-wheat-100">Focus and zoom</p>
+                  <p className="text-sm leading-relaxed text-wheat-700 dark:text-wheat-300">Pick a homoeologous group to draw three chromosomes at full size. Click a chromosome to fade everything not on it; double-click to list its QTL; click a hotspot to open the region in Search. Turn on “Epistatic links” above for interacting QTL pairs.</p>
                 </div>
               </div>
             )}
