@@ -25,8 +25,8 @@ const SECTIONS = [
     id: 'home', title: 'Home page', url: '/', height: 1040,
     intro: 'The home page is the starting point: search the whole database, see how much it holds, and jump straight to a trait.',
     callouts: [
-      { find: (p) => p.locator('header nav').first(), side: 'bottom', label: 'Menu', text: 'Every part of the database is one click away: Statistics, Map, Data, Search, Linkage maps, Publications, News and this Tutorial.' },
-      { find: (p) => p.getByPlaceholder('Search QTL, trait, marker, gene, reference…'), side: 'left', label: 'Search box', text: 'Type a QTL name, trait, marker, gene or author and press Search. The examples below (Drought, Rht-B1, Fhb1 …) run a search in one click.' },
+      { find: (p) => p.locator('header nav').first(), side: 'bottom', label: 'Menu', text: 'Every part of the database is one click away: Statistics, Map, Data, Search, Hotspots, Linkage maps, Publications, News and this Tutorial.' },
+      { find: (p) => p.getByPlaceholder(/^QTL, trait, marker, gene ID/), side: 'left', label: 'Search box', text: 'Type a QTL name, trait, marker, gene ID, a region such as 6A:580-590 Mb, or an author, and press Search. The examples below run a search in one click.' },
       { find: (p) => p.getByRole('link', { name: 'Browse data' }), side: 'left', label: 'Quick links', text: 'Open the data tables, the Statistics page or the Genome map.' },
       { find: (p) => p.locator('dl').first(), side: 'top', label: 'Live counts', text: 'The number of QTL, MetaQTL, epistatic QTL pairs, multi-trait QTL and species, read from the current data. Click a number to open that table.' },
       { find: (p) => p.getByRole('link', { name: /Abiotic stress/ }).first(), side: 'left', label: 'Browse by trait', text: 'Each tile shows how many QTL the trait has and opens the Search page with that trait already selected.' },
@@ -46,7 +46,7 @@ const SECTIONS = [
     prep: async (p) => { await p.getByText('QTL records match').waitFor({ timeout: 90000 }); await p.evaluate(() => window.scrollTo(0, 235)) },
     intro: 'Search combines free text with filters. Filters narrow the table as you set them, and the web address changes with them, so a search can be bookmarked or shared.',
     callouts: [
-      { find: (p) => p.getByPlaceholder('QTL name, parameter, marker, gene, reference…'), side: 'top', label: 'Free text', text: 'Matches QTL name, trait, parameter, marker, candidate gene, reference, cross and population.' },
+      { find: (p) => p.getByPlaceholder(/^QTL, marker, gene ID/), side: 'top', label: 'Free text', text: 'Matches QTL name, trait, parameter, marker, candidate gene, reference, cross and population. A region (6A:580-590 Mb) or a gene ID finds the QTL whose physical interval covers it (section 4); epistasis or QTL x QTL opens the epistatic pairs.' },
       { find: (p) => p.locator('label', { hasText: 'Trait class' }).locator('select'), side: 'top', label: 'Trait class', text: 'One of the five main traits. Choosing one limits the Trait list to its sub-categories.' },
       { find: (p) => p.locator('label', { hasText: /^Trait/ }).filter({ hasNotText: 'class' }).locator('select').first(), side: 'left', label: 'Trait', text: 'A single trait, such as Drought tolerance or Fungal resistance. Biofortification and Nutrient use efficiency offer a further Sub-trait list.' },
       { find: (p) => p.locator('label', { hasText: 'Chromosome' }).locator('select'), side: 'bottom', label: 'Chromosomes and species', text: 'Limit the results to chosen chromosomes or species.' },
@@ -55,6 +55,18 @@ const SECTIONS = [
       { find: (p) => p.getByText('QTL records match'), side: 'right', label: 'Result count', text: 'How many records match, out of the whole database, and which traits they belong to.' },
       { find: (p) => p.getByRole('button', { name: 'Export CSV' }), side: 'top', label: 'Export CSV', text: 'Downloads exactly the rows that match, with every column, for use in R, Python or Excel.' },
       { find: (p) => p.getByRole('button', { name: 'Reset' }), side: 'left', label: 'Reset', text: 'Clears every filter.' },
+    ],
+  },
+  {
+    id: 'search-locus', title: 'Search by region or gene', url: '/search?q=6A%3A580-590%20Mb', height: 980,
+    prep: async (p) => { await p.getByText('Overlapping this region').waitFor({ timeout: 90000 }); await p.getByText('Overlapping this region').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -330)) },
+    intro: 'Type a physical region or a RefSeq gene ID to see everything mapped there: the QTL and MetaQTL whose intervals overlap, the genes in the region, any hotspot, and links to synteny in PGDD 2.0.',
+    callouts: [
+      { find: (p) => p.getByPlaceholder(/^QTL, marker, gene ID/), side: 'top', label: 'Region or gene', text: '6A:580-590, 6A:580-590 Mb, a base-pair range or TraesCS2B02G008900. Only records with a physical position are matched; those given in cM are not.' },
+      { find: (p) => p.getByText('Overlapping this region'), side: 'right', label: 'What is there', text: 'How many QTL/MTA and MetaQTL overlap the region (or contain the gene).' },
+      { find: (p) => p.getByRole('link', { name: /Ranked genes/ }).first(), side: 'bottom', label: 'Genes in the region', text: 'Ranked genes opens the genes ranked by expression and annotation evidence; the grid button beside it opens their tissue-expression heatmap in place.' },
+      { find: (p) => p.getByText(/^In hotspots?:/), side: 'right', label: 'Hotspots', text: 'Hotspots that overlap the region, with the number of independent studies behind each.' },
+      { find: (p) => p.getByText('PGDD 2.0:').first(), side: 'right', label: 'PGDD 2.0', text: 'Synteny of bread wheat with durum wheat, T. urartu, einkorn and rice in PGDD 2.0 (Plant Genome Duplication Database), as dot plots or riparian plots. For a gene, its PGDD locus page as well.' },
     ],
   },
   {
@@ -71,10 +83,12 @@ const SECTIONS = [
     prep: async (p) => { await p.getByRole('button', { name: 'Export CSV' }).waitFor({ timeout: 90000 }); await p.evaluate(() => window.scrollTo(0, 200)) },
     intro: 'Every table works the same way, whether it is QTL, MetaQTL, candidate genes or publications.',
     callouts: [
-      { find: (p) => p.getByPlaceholder('Search across all fields…'), side: 'top', label: 'Search the table', text: 'Filters the rows as you type, across all columns.' },
+      { find: (p) => p.getByPlaceholder(/^Filter these rows/), side: 'top', label: 'Filter the table', text: 'Filters the rows as you type. Every word must appear somewhere in the row, so “drought 2B” keeps drought records on chromosome 2B. The filter is kept in the web address.' },
+      { find: (p) => p.getByRole('button', { name: 'Columns' }), side: 'top', label: 'Columns and link', text: 'Columns hides or shows columns (remembered in your browser); Link copies a link to this exact view.' },
       { find: (p) => p.locator('.badge', { hasText: 'rows' }), side: 'top', label: 'Row count', text: 'The number of rows currently shown.' },
       { find: (p) => p.getByRole('button', { name: 'Export CSV' }), side: 'top', label: 'Export CSV', text: 'Downloads the rows currently shown.' },
-      { find: (p) => p.locator('thead th').nth(2), side: 'bottom', label: 'Sort and definitions', text: 'Click a column heading to sort by it; click again to reverse. Hover the small “?” for the definition of the column.' },
+      { find: (p) => p.locator('thead th').nth(2), side: 'bottom', label: 'Sort and definitions', text: 'Click a column heading to sort by it; click again to reverse. Hover the small “?” for the definition of the column. The heading stays in view while you scroll.' },
+      { find: (p) => p.locator('button[aria-label^="Expression heatmap for"]').first(), side: 'bottom', label: 'Genes in the interval', text: 'For QTL with a physical interval: the number of genes inside opens them ranked by evidence; the grid button opens their tissue-expression heatmap.' },
       { find: (p) => p.locator('tbody tr').first().locator('td').last(), side: 'bottom', label: 'Reference', text: 'Opens the source publication. A dash means the source did not report that value.' },
     ],
   },
@@ -157,6 +171,48 @@ const SECTIONS = [
     callouts: [
       { find: (p) => p.locator('thead th', { hasText: 'Identifier' }), side: 'top', label: 'Kind of identifier', text: 'Says whether the entry is a gene symbol, an annotation gene model or a functional description.' },
       { find: (p) => p.locator('tbody tr').first().locator('td').last(), side: 'left', label: 'Resources', text: 'Gene symbols open an NCBI search; gene models open in Ensembl Plants; a position opens the genome browser at that location.' },
+    ],
+  },
+  {
+    id: 'hotspots', title: 'QTL hotspots', url: '/hotspots', height: 1180,
+    prep: async (p) => { await p.getByText('significant 2-Mb windows').waitFor({ timeout: 90000 }); await p.evaluate(() => window.scrollTo(0, 330)) },
+    intro: 'Hotspots are regions where more independent studies map QTL than chance would give: candidates for loci that act on several traits or recur across populations and environments.',
+    callouts: [
+      { find: (p) => p.getByText('significant 2-Mb windows'), side: 'bottom', label: 'Summary', text: 'Number of hotspots per subgenome, the share of the genome they cover and how many studies a 2-Mb window needs to be significant.' },
+      { find: (p) => p.locator('svg[aria-label="Hotspots on the 21 wheat chromosomes"]'), side: 'left', label: 'Karyotype', text: 'All 21 chromosomes to scale with hotspots in orange. Click a chromosome to show its profile below.' },
+      { find: (p) => p.locator('svg[aria-label^="Studies per 2-Mb window"]'), side: 'top', label: 'Study profile', text: 'Independent studies per 2-Mb window along the chosen chromosome; hover a bar for its counts. The dashed line is the significance threshold.' },
+    ],
+  },
+  {
+    id: 'hotspots-table', title: 'QTL hotspots: the table', url: '/hotspots', height: 900,
+    prep: async (p) => { await p.locator('tbody tr').first().waitFor({ timeout: 90000 }); await p.locator('table').first().scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -120)) },
+    intro: 'One row per hotspot, strongest first, with what is mapped there and the genes inside.',
+    callouts: [
+      { find: (p) => p.locator('tbody tr').first().locator('a[href*="/expression"]'), side: 'bottom', label: 'Genes · grain · candidates', text: 'Genes in the hotspot, how many are grain-preferential and how many were proposed as candidate genes. Click to rank them; the grid button opens the heatmap.' },
+      { find: (p) => p.locator('thead th', { hasText: 'Studies' }).first(), side: 'top', label: 'Studies', text: 'Independent studies with a QTL in the hotspot; a study counts once, however many records it has there.' },
+      { find: (p) => p.locator('thead th', { hasText: 'Main category' }), side: 'top', label: 'Traits', text: 'The leading trait category, all categories and the most frequent traits, each counted once per study.' },
+    ],
+  },
+  {
+    id: 'expression', title: 'Gene expression and prioritisation', url: '/expression?region=1B%3A4900000-5200000&label=1BS%20prolamin%20cluster&trait=Quality%20traits', height: 1080,
+    prep: async (p) => { await p.locator('button[aria-label^="Expression profile of"]').first().waitFor({ timeout: 90000 }); await p.getByText('One point each for').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -260)) },
+    intro: 'The genes of a QTL interval, hotspot or region, ranked for follow-up by expression in the tissues where the trait is formed, annotation and reported candidate genes. Expression comes from 209 RNA-seq samples of 32 tissues (cv. Azhurnaya developmental atlas).',
+    callouts: [
+      { find: (p) => p.getByRole('combobox').filter({ hasText: /traits|tolerance|Yield/ }).first(), side: 'right', label: 'Trait', text: 'The trait decides which tissues count and which annotation words match: grain for quality, root for nutrient uptake, and so on. The tissue boxes can be changed by hand.' },
+      { find: (p) => p.locator('tbody tr').first().locator('td').nth(3), side: 'bottom', label: 'Evidence', text: 'One point each: Expr expressed in the trait tissues, Pref preferentially there, Func annotation matches the trait, Cand proposed as a candidate gene in WheatQTLdb.' },
+      { find: (p) => p.locator('button[aria-label^="Expression profile of"]').first(), side: 'bottom', label: 'Profile', text: 'The gene in 32 tissues from root to grain, coloured by tissue group. Click it, or the gene ID, for the gene card.' },
+      { find: (p) => p.getByRole('button', { name: 'CSV' }).first(), side: 'left', label: 'Download', text: 'The ranked list with every evidence column, as CSV.' },
+    ],
+  },
+  {
+    id: 'gene-card', title: 'Gene card and PGDD 2.0', url: '/expression?region=1B%3A4900000-5200000&label=1BS%20prolamin%20cluster&trait=Quality%20traits', height: 1150,
+    prep: async (p) => { await p.locator('button[aria-label^="Expression profile of"]').first().click({ timeout: 90000 }); await p.locator('[role=dialog]').getByText('Highest in').waitFor({ timeout: 30000 }) },
+    intro: 'Any gene ID or profile strip opens the gene card: annotation, expression in every tissue, and links out, including the gene in PGDD 2.0.',
+    callouts: [
+      { find: (p) => p.locator('[role=dialog] h3'), side: 'right', label: 'Gene and annotation', text: 'Position on RefSeq v1.0, protein name and InterPro domains (UniProt), and the traits it was proposed for as a candidate gene.' },
+      { find: (p) => p.locator('[role=dialog]').getByRole('link', { name: /Ensembl Plants/ }), side: 'left', label: 'Links', text: 'Ensembl Plants, UniProt and NCBI; Neighbouring genes lists the genes within 1 Mb.' },
+      { find: (p) => p.locator('[role=dialog]').getByText('PGDD 2.0:'), side: 'left', label: 'PGDD 2.0', text: 'The gene’s locus page in PGDD 2.0 (duplication type, sequences) and synteny of bread wheat with durum, T. urartu, einkorn and rice.' },
+      { find: (p) => p.locator('[role=dialog]').getByText('Highest in'), side: 'left', label: 'Expression', text: 'TPM in each of the 32 tissues, grouped root, stem, leaf, spike and grain, with the peak group, tissue specificity (τ) and whether the gene is grain-preferential.' },
     ],
   },
 ]
