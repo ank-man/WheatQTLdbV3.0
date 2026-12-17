@@ -7,7 +7,7 @@ import { HeatmapButton } from './ExprProfile'
 type Counts = Record<string, [number, number, number]>
 let counts: Counts | null = null
 let pending: Promise<Counts> | null = null
-function loadCounts(): Promise<Counts> {
+export function loadCounts(): Promise<Counts> {
   if (counts) return Promise.resolve(counts)
   pending ??= fetch(`${import.meta.env.BASE_URL}data/expression/interval_counts.json`)
     .then((r) => (r.ok ? r.json() : {})).then((j) => (counts = j)).catch(() => (counts = {}))
