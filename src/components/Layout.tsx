@@ -138,6 +138,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <p className="mt-1 text-[11px] text-green-50/50">
               Field photography is original, taken in the curation team's wheat trial plots.
               Citing this resource: see <a className="underline" href="/credits">Credits</a>.
+              {' '}Website issues: reach out to the webmaster, Ankush Sharma (<a className="underline hover:text-white" href="mailto:mr.ank2999@gmail.com?subject=WheatQTLdb">mr.ank2999@gmail.com</a>).
             </p>
           </div>
         </div>
