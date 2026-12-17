@@ -47,6 +47,15 @@
   },
   {
    "group": "Analyses",
+   "title": "Homoeologous collinear blocks",
+   "path": "homoeolog_blocks.json",
+   "description": "Collinear A/B/D blocks from Ensembl Compara one-to-one homoeologs (JSON rows: chr1, start1, end1, chr2, start2, end2, gene pairs, orientation), as drawn in the circos view.",
+   "rows": 0,
+   "columns": 4064,
+   "bytes": 28756
+  },
+  {
+   "group": "Analyses",
    "title": "QTL hotspots",
    "path": "hotspots.csv",
    "description": "Regions where more independent studies map QTL than chance (2-Mb windows, permutation test, q < 0.01), with traits, genes and candidate genes.",

@@ -10,6 +10,7 @@ FILES = [
     ('QTL and MTA', 'epistatic.csv', 'Epistatic QTL (QTL x QTL)', 'Pairs of interacting QTL with both loci, positions, markers, LOD and PVE.'),
     ('QTL and MTA', 'metaqtl.csv', 'MetaQTL', 'Published meta-QTL with interval, markers and candidate genes.'),
     ('Analyses', 'putative_candidates.csv.gz', 'Putative candidate genes by position', 'Top-ranked genes (score >= 2 of 4: expression in trait tissues, tissue preference, annotation, reported candidate) inside every QTL/MetaQTL physical interval. Computed, not reported by the studies.'),
+    ('Analyses', 'homoeolog_blocks.json', 'Homoeologous collinear blocks', 'Collinear A/B/D blocks from Ensembl Compara one-to-one homoeologs (JSON rows: chr1, start1, end1, chr2, start2, end2, gene pairs, orientation), as drawn in the circos view.'),
     ('Analyses', 'hotspots.csv', 'QTL hotspots', 'Regions where more independent studies map QTL than chance (2-Mb windows, permutation test, q < 0.01), with traits, genes and candidate genes.'),
     ('Analyses', 'hotspot_windows.csv', 'Study support per 2-Mb window', 'Independent studies, records and traits in every 2-Mb window of RefSeq v1.0, with the permutation q-value.'),
     ('Genes and markers', 'candidate_genes.csv', 'Candidate genes', 'Candidate genes named by QTL and MetaQTL studies, with the trait and the number of records naming each.'),
