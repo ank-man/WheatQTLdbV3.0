@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import GenomeLandscape from '../components/GenomeLandscape'
 import { Link } from 'react-router-dom'
 import { RotateCcw, Download, Image as ImageIcon, FileImage, Search, SlidersHorizontal, Moon, Sun } from 'lucide-react'
 import PageHero from '../components/PageHero'
@@ -23,7 +24,7 @@ export default function Map() {
   const [showMetaQTL, setShowMetaQTL] = useState(true)
   const [showLinks, setShowLinks] = useState(false)
   const [selectedTraits, setSelectedTraits] = useState<string[]>([])
-  const [view, setView] = useState<'ideogram' | 'circos' | 'genetic'>('circos')
+  const [view, setView] = useState<'ideogram' | 'circos' | 'genetic' | 'landscape'>('circos')
   const [search, setSearch] = useState('')
   const [genomeFilter, setGenomeFilter] = useState<'all' | 'A' | 'B' | 'D'>('all')
   const [compact, setCompact] = useState(true)
@@ -259,6 +260,17 @@ export default function Map() {
                 >
                   Linkage (cM)
                 </button>
+                <button
+                  onClick={() => setView('landscape')}
+                  title="QTL density per 10 Mb for any trait, with gene density and hotspots"
+                  className={`rounded-md px-3 py-1 text-xs font-medium transition ${
+                    view === 'landscape'
+                      ? 'bg-white dark:bg-ink-800 text-wheat-800 dark:text-wheat-100 shadow-sm'
+                      :'text-wheat-600 dark:text-wheat-400 hover:text-wheat-800'
+                  }`}
+                >
+                  Landscape
+                </button>
               </div>
               <button
                 onClick={() => setPlotDark(!plotDark)}
@@ -376,7 +388,9 @@ export default function Map() {
             </p>
           )}
 
-          {view === 'ideogram' ? (
+          {view === 'landscape' ? (
+            <GenomeLandscape svgRef={svgRef} genomeFilter={genomeFilter} dark={plotDark} />
+          ) : view === 'ideogram' ? (
             <IdeogramMap
               items={items}
               showQTL={showQTL}
@@ -415,7 +429,7 @@ export default function Map() {
           )}
 
           {/* Legend / explanation */}
-          <div className={`card ${view === 'genetic' ? 'hidden' : ''}`}>
+          <div className={`card ${view === 'genetic' || view === 'landscape' ? 'hidden' : ''}`}>
             <h3 className="mb-3 text-lg font-semibold text-wheat-900 dark:text-wheat-50">
               How to read this {view === 'ideogram' ? 'ideogram' : 'circos plot'}
             </h3>
