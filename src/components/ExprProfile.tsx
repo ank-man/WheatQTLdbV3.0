@@ -5,6 +5,7 @@ import { ExprMeta, GeneExpr, annotationOn, candidateIndex, CandidateEntry, exprM
 import { Annotation } from '../lib/prioritize'
 import { ensemblGeneUrl, ncbiSearchAllUrl } from '../lib/externalLinks'
 import ExpressionHeatmap from './ExpressionHeatmap'
+import PgddLinks from './PgddLinks'
 
 /** One colour per tissue group (root, stem, leaf, spike, grain), as in the heatmap. */
 export const GROUP_COLOR: Record<string, string> = { root: '#8d6e4a', stem: '#6b8e23', leaf: '#2e8b57', spike: '#c28f1c', grain: '#c2410c' }
@@ -98,6 +99,7 @@ function GeneCard({ id }: { id: string }) {
         <a className="btn px-2 py-1 text-xs" href={ncbiSearchAllUrl(s.a?.symbol || g.id)} target="_blank" rel="noreferrer">NCBI <ExternalLink className="h-3 w-3" /></a>
         <Link className="btn px-2 py-1 text-xs" to={`/expression?region=${encodeURIComponent(`${g.chr}:${Math.max(0, g.start - 1e6)}-${g.end + 1e6}`)}&label=${encodeURIComponent(`±1 Mb of ${g.id}`)}`} onClick={() => push?.(null)}>Neighbouring genes</Link>
       </div>
+      <div className="mb-3"><PgddLinks gene={g.id} compact /></div>
       <GeneProfilePanel g={g} meta={s.meta} />
     </div>
   )

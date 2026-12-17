@@ -11,6 +11,13 @@ interface Resource {
 
 const resources: Resource[] = [
   {
+    name: 'PGDD 2.0',
+    url: 'https://chibba.agtec.uga.edu/',
+    desc: 'Plant Genome Duplication Database: synteny, whole-genome duplications and gene duplication types for 2,300+ plant genomes, including Chinese Spring wheat (Triae), durum, einkorn and T. urartu. Gene cards here link to its locus pages and synteny viewers.',
+    logo: '/images/logos/pgdd.png',
+    category: 'Database'
+  },
+  {
     name: 'GrainGenes',
     url: 'https://wheat.pw.usda.gov/GG3/',
     desc: 'USDA-ARS database for Triticeae and Avena — genetic stocks, maps, markers, and sequences.',

@@ -276,3 +276,29 @@ export function referenceUrl(doi?: string | null, reference?: string | null): st
   const q = String(reference ?? '').trim() || d
   return q ? `https://scholar.google.com/scholar?q=${encodeURIComponent(q)}` : null
 }
+
+// ---- PGDD 2.0 (Plant Genome Duplication Database) ---------------------------------------------------
+// Bread wheat there is genome "Triae": Chinese Spring RefSeq v1.1 genes on v1.0 coordinates, ids
+// Triae_<RefSeq id>.<transcript>. scripts/build_pgdd_links.py stores the transcripts that are not .1.
+export const PGDD = 'https://chibba.agtec.uga.edu'
+/** Triticeae and rice genomes with precomputed collinearity against Triae in PGDD. */
+export const PGDD_PARTNERS: [string, string][] = [
+  ['Tritu', 'durum wheat (T. turgidum, AABB)'], ['Triur', 'T. urartu (A-genome donor)'],
+  ['Trimo', 'einkorn (T. monococcum)'], ['Osat', 'rice'],
+]
+type PgddTable = { suffix: Record<string, number>; missing: string[] }
+let pgddT: PgddTable | null = null
+let pgddP: Promise<PgddTable> | null = null
+export function loadPgdd(): Promise<PgddTable> {
+  if (pgddT) return Promise.resolve(pgddT)
+  pgddP ??= fetch(`${import.meta.env.BASE_URL}data/expression/pgdd_triae.json`).then((r) => r.json())
+    .then((j) => (pgddT = j as PgddTable)).catch(() => (pgddT = { suffix: {}, missing: [] }))
+  return pgddP
+}
+/** PGDD locus page of a RefSeq v1.1 gene (null when PGDD does not hold it). Call after loadPgdd(). */
+export function pgddGeneUrl(id: string): string | null {
+  if (!pgddT || pgddT.missing.includes(id)) return null
+  return `${PGDD}/locus/gene/Triae_${id}.${pgddT.suffix[id] ?? 1}`
+}
+export const pgddDotplotUrl = (partner: string) => `${PGDD}/dotplot-app/?sp1=Triae&sp2=${partner}`
+export const pgddRiparianUrl = (partner: string) => `${PGDD}/riparian-app/?sp1=Triae&sp2=${partner}`
