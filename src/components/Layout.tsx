@@ -1,6 +1,7 @@
 import { ReactNode, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { Menu, X, Wheat } from 'lucide-react'
+import { ExprDialogHost } from './ExprProfile'
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -76,6 +77,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </header>
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">{children}</main>
+      <ExprDialogHost />
 
       <footer className="border-t border-wheat-200 bg-white pt-10 text-sm text-wheat-700">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4">

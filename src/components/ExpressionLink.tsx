@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BarChart3 } from 'lucide-react'
 import { recordRegion, regionText } from '../lib/expression'
+import { HeatmapButton } from './ExprProfile'
 
 type Counts = Record<string, [number, number, number]>
 let counts: Counts | null = null
@@ -35,9 +36,12 @@ export default function ExpressionLink({ id, chromosome, label, trait, fields, c
   if (id && c && !v) return <span className="text-wheat-300" aria-label="no physical interval">—</span>
   const to = `/expression?region=${encodeURIComponent(regionText(r))}&label=${encodeURIComponent(label)}${trait ? `&trait=${encodeURIComponent(trait)}` : ''}${candidate?.trim() ? `&cg=${encodeURIComponent(candidate.trim().slice(0, 600))}` : ''}`
   return (
+    <span className="inline-flex items-center gap-1">
     <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100"
       title={`Ranked genes and expression in ${r.chr}:${(r.start / 1e6).toFixed(2)}–${(r.end / 1e6).toFixed(2)} Mb${v ? `: ${v[0]} genes, ${v[1]} expressed, ${v[2]} reported candidates` : ''}`}>
       <BarChart3 className="h-3 w-3" /> {v ? <>{v[0].toLocaleString()} genes{v[2] > 0 && <span className="text-amber-700"> · {v[2]} cand.</span>}</> : 'Genes'}
     </Link>
+    <HeatmapButton label={label} chr={r.chr} start={r.start} end={r.end} />
+    </span>
   )
 }

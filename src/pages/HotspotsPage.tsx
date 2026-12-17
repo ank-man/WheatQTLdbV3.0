@@ -8,6 +8,7 @@ import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
 import { useCSV } from '../lib/useCSV'
 import { CHROMOSOMES } from '../lib/expression'
+import { HeatmapButton } from '../components/ExprProfile'
 
 type Hotspot = {
   hotspot_id: string; chromosome: string; start: string; end: string; size_mb: string
@@ -43,9 +44,12 @@ const columns: ColumnDef<Hotspot, any>[] = [
       const h = row.original
       const to = `/expression?region=${encodeURIComponent(`${h.chromosome}:${h.start}-${h.end}`)}&label=${encodeURIComponent(`hotspot ${h.hotspot_id}`)}&trait=${encodeURIComponent(h.dominant_category)}`
       return (
+        <span className="inline-flex items-center gap-1">
         <Link to={to} className="inline-flex items-center gap-1 whitespace-nowrap rounded border border-wheat-200 px-1.5 py-0.5 text-xs text-wheat-700 hover:bg-wheat-100">
           <BarChart3 className="h-3 w-3" /> {Number(h.n_genes).toLocaleString()} · {h.n_grain_pref} · <span className="text-amber-700">{h.n_reported_candidates}</span>
         </Link>
+        <HeatmapButton label={`hotspot ${h.hotspot_id}`} chr={h.chromosome} start={Number(h.start)} end={Number(h.end)} />
+        </span>
       )
     },
   },

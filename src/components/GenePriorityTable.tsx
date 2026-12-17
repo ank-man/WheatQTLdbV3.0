@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { ExprStrip, openGene } from './ExprProfile'
 import { Download, ExternalLink } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
 import { CandidateEntry, ExprMeta, GeneExpr, annotationOn } from '../lib/expression'
@@ -107,7 +108,7 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
           <thead className="sticky top-0 bg-wheat-100 text-left text-wheat-800">
             <tr>
               <th className="px-2 py-1.5">#</th><th className="px-2">Gene</th><th className="px-2">Score</th><th className="px-2">Evidence</th>
-              <th className="px-2 text-right">TPM in trait tissues</th><th className="px-2">Peak</th><th className="px-2">Protein / domains (UniProt, InterPro)</th><th className="px-2">GO process</th>
+              <th className="px-2" title="TPM in 32 tissues, root → grain; click for the gene card">Profile</th><th className="px-2 text-right">TPM in trait tissues</th><th className="px-2">Peak</th><th className="px-2">Protein / domains (UniProt, InterPro)</th><th className="px-2">GO process</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-wheat-100 bg-white">
@@ -117,7 +118,8 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
                 <tr key={g.id} className="align-top hover:bg-wheat-50">
                   <td className="px-2 py-1 tabular-nums text-wheat-500">{i + 1}</td>
                   <td className="whitespace-nowrap px-2 py-1 font-mono">
-                    {url ? <a className="inline-flex items-center gap-1 underline decoration-wheat-300" href={url} target="_blank" rel="noreferrer">{g.id}<ExternalLink className="h-3 w-3 text-wheat-400" /></a> : g.id}
+                    <button type="button" className="underline decoration-wheat-300 hover:decoration-wheat-800" onClick={() => openGene(g.id)} title="Gene card: annotation and expression in 32 tissues">{g.id}</button>
+                    {url && <a className="ml-1 inline-flex align-middle text-wheat-400 hover:text-wheat-800" href={url} target="_blank" rel="noreferrer" title="Open in Ensembl Plants"><ExternalLink className="h-3 w-3" /></a>}
                     <div className="font-sans text-[10px] text-wheat-500">{g.chr}:{(g.start / 1e6).toFixed(3)} Mb</div>
                     {m && <div className="font-sans text-[10px] font-semibold text-amber-700">reported candidate of this QTL</div>}
                   </td>
@@ -130,6 +132,7 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
                       <Chip on={e.candidate} label="Cand" title={c ? c.map((x) => `${x[0]}${x[1] ? ` (${x[1]})` : ''}: ${x[2]}`).join('\n') : 'Not proposed as a candidate gene in WheatQTLdb'} />
                     </span>
                   </td>
+                  <td className="px-2 py-1"><ExprStrip g={g} meta={meta} onClick={() => openGene(g.id)} /></td>
                   <td className="px-2 py-1 text-right tabular-nums">{e.tissueTPM.toLocaleString()}</td>
                   <td className="px-2 py-1">{g.peak ?? '–'}</td>
                   <td className="max-w-[30rem] px-2 py-1">
