@@ -1,0 +1,20 @@
+{
+ "window_mb": 2.0,
+ "n_windows": 7043,
+ "n_perm": 1000,
+ "fdr": 0.01,
+ "threshold_studies": 8,
+ "records_placed": 23006,
+ "studies_placed": 190,
+ "n_sig_windows": 79,
+ "n_hotspots": 66,
+ "genome_fraction": 0.0112,
+ "fraction_records_in_hotspots": 0.08,
+ "null_mean": 1.315,
+ "null_p99": 4.0,
+ "by_subgenome": {
+  "A": 38,
+  "B": 17,
+  "D": 11
+ }
+}

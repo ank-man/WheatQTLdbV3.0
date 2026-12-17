@@ -87,7 +87,7 @@ const columns: ColumnDef<Row, any>[] = [
   {
     accessorKey: 'associated_markers',
     header: () => <GlossaryHeader label="Markers" term="associated_markers" />,
-    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} />,
+    cell: ({ row }) => <MarkerCell value={row.original.associated_markers} chromosome={row.original.chromosome} reference={row.original.reference} />,
   },  {
     id: 'expression',
     header: () => <GlossaryHeader label="Expression" term="expression" />,

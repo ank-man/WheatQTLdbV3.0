@@ -9,6 +9,7 @@ const NAV = [
   { to: '/map', label: 'Map' },
   { to: '/data', label: 'Data' },
   { to: '/search', label: 'Search' },
+  { to: '/hotspots', label: 'Hotspots' },
   { to: '/data/linkage-maps', label: 'Linkage maps' },
   { to: '/publications', label: 'Publications' },
   { to: '/news', label: 'News' },
