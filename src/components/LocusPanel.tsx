@@ -4,6 +4,7 @@ import { BarChart3, Flame, MapPin } from 'lucide-react'
 import { Region, genesIn } from '../lib/expression'
 import { useCSV } from '../lib/useCSV'
 import { GeneStrip, HeatmapButton, openGene } from './ExprProfile'
+import PgddLinks from './PgddLinks'
 
 type Hotspot = { hotspot_id: string; chromosome: string; start: string; end: string; n_studies: string; dominant_category: string }
 
@@ -58,6 +59,7 @@ export default function LocusPanel({ locus, query, nQtl, nMeta }: {
         {locus.gene && ' (plus records that name it as their candidate gene)'}.
         {' '}Only records with a physical position are matched; those mapped in cM are not.
       </div>
+      <PgddLinks gene={locus.gene} compact />
       {hits.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-wheat-800">
           <Flame className="h-4 w-4 text-[#c2410c]" /> In {hits.length === 1 ? 'hotspot' : 'hotspots'}:
