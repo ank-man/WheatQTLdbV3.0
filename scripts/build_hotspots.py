@@ -63,7 +63,7 @@ for x in recs:
 
 occ = {(x['study'], x['gw']) for x in recs}
 obs = np.bincount([g for _, g in occ], minlength=n_win)
-k = np.array(list(collections.Counter(s for s, _ in occ).values()))
+k = np.array([n for _, n in sorted(collections.Counter(s for s, _ in occ).items())])  # sorted: same draws every run
 null = np.zeros((N_PERM, n_win), dtype=np.int32)
 for i in range(N_PERM):
     for ks in k:
@@ -102,14 +102,14 @@ def close(block):
     if not block:
         return
     rs = [x for b in block for x in by_win.get(b['gw'], [])]
-    tc = collections.Counter(t for _, t in {(x['study'], x['trait']) for x in rs if x['trait']})
-    cc = collections.Counter(c for _, c in {(x['study'], x['cat']) for x in rs if x['cat'] != 'Other'})
+    tc = collections.Counter(t for _, t in sorted({(x['study'], x['trait']) for x in rs if x['trait']}))  # sorted: stable ties
+    cc = collections.Counter(c for _, c in sorted({(x['study'], x['cat']) for x in rs if x['cat'] != 'Other'}))
     c0 = block[0]['chromosome']
     gc = collections.Counter(g for x in rs for g in {g.upper().replace('TRAESCS', 'TraesCS') for g in x['genes']}
                              if g[7:9].upper() == c0)   # a candidate on another chromosome is a curation slip
     lo, hi = block[0]['start'], block[-1]['end']
     inside = [r for r in expr[c0] if lo <= (r[1] + r[2]) / 2 < hi]
-    names = list(dict.fromkeys(x['name'] for x in rs if re.match(r'^Q[A-Za-z]', x['name'])))
+    names = list(dict.fromkeys(x['name'] for x in sorted(rs, key=lambda r: r['id']) if re.match(r'^Q[A-Za-z]', x['name'])))
     hs.append({'chromosome': block[0]['chromosome'], 'start': block[0]['start'], 'end': block[-1]['end'],
                'size_mb': round((block[-1]['end'] - block[0]['start']) / 1e6, 1),
                'n_genes': len(inside), 'n_expressed': sum(max(r[7:]) >= 1 for r in inside),
@@ -156,3 +156,28 @@ print(json.dumps(summary))
 for h in hs[:10]:
     print(h['hotspot_id'], h['chromosome'], round(h['start'] / 1e6), round(h['end'] / 1e6), h['n_studies'], h['peak_window_studies'],
           h['dominant_category'], '|', h['top_traits'][:80], '|', h['recurrent_candidate_genes'][:60])
+
+# ---- genome landscape (Map page): 10-Mb bins per chromosome -----------------------------------------
+BIN = 10_000_000
+land = {'bin_mb': BIN / 1e6, 'chromosomes': {}, 'categories': [], 'hotspots': [[h['hotspot_id'], h['chromosome'], h['start'], h['end']] for h in hs]}
+cats = [c for c, _ in collections.Counter(x['cat'] for x in recs).most_common()]
+land['categories'] = cats
+for c in CHRS:
+    nb = -(-LEN[c] // BIN)
+    genes = [0] * nb; gp = [0] * nb
+    for r in expr[c]:
+        b = min(nb - 1, int(((r[1] + r[2]) / 2) // BIN))
+        genes[b] += 1; gp[b] += r[6] == 1
+    st = {k: [set() for _ in range(nb)] for k in ['all'] + cats}
+    rc = {k: [0] * nb for k in ['all'] + cats}
+    for x in recs:
+        if x['chr'] != c:
+            continue
+        b = min(nb - 1, int(x['mid'] // BIN))
+        for k in ('all', x['cat']):
+            st[k][b].add(x['study']); rc[k][b] += 1
+    land['chromosomes'][c] = {'length': LEN[c], 'genes': genes, 'grain_pref': gp,
+                              'studies': {k: [len(s) for s in v] for k, v in st.items()},
+                              'records': rc}
+(D / 'landscape.json').write_text(json.dumps(land, separators=(',', ':')))
+print('landscape.json', round((D / 'landscape.json').stat().st_size / 1024), 'kB')
