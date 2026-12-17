@@ -27,6 +27,14 @@ export default function Contact() {
             Sachin Rustgi, Associate Professor, Clemson University
           </p>
         </div>
+        <div className="card space-y-2 border-green-200 bg-gradient-to-br from-green-50 to-white md:col-span-2">
+          <h3 className="font-semibold text-wheat-900">Website, data errors and technical issues</h3>
+          <p className="text-sm text-wheat-700">For problems with the website, broken links, data corrections or feature requests, reach out to the webmaster.</p>
+          <p className="flex items-center gap-2 text-sm">
+            <Mail className="h-4 w-4 text-green-700" />
+            <span>Webmaster: <strong>Ankush Sharma</strong> — <a className="underline" href="mailto:mr.ank2999@gmail.com?subject=WheatQTLdb">mr.ank2999@gmail.com</a></span>
+          </p>
+        </div>
         <div className="overflow-hidden rounded-xl border border-wheat-200">
           <iframe
             title="CCS University, Meerut"
