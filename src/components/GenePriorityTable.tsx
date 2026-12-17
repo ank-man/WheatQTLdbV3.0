@@ -51,7 +51,8 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
       return { g, a: annot.get(g.id), c: cAll, own: m, e: evidence(g, meta, tissues, rule.keywords, annot.get(g.id), cAll) }
     })
     .filter((x) => !onlyScored || x.e.score > 0)
-    .sort((x, y) => y.e.score - x.e.score || y.e.tissueTPM - x.e.tissueTPM || x.g.start - y.g.start),
+    .sort((x, y) => y.e.score - x.e.score || (+y.e.annotation + +y.e.candidate) - (+x.e.annotation + +x.e.candidate)
+      || y.e.tissueTPM - x.e.tissueTPM || x.g.start - y.g.start), // at equal score, what a gene is outweighs where it is expressed
   // eslint-disable-next-line react-hooks/exhaustive-deps
   [genes, annot, candidates, tissues, trait, onlyScored, meta, own])
 

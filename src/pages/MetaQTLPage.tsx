@@ -1,4 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table'
+import PutativeCell from '../components/PutativeCell'
 import PageHero from '../components/PageHero'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
@@ -35,6 +36,10 @@ export const columns: ColumnDef<MetaQTLRecord, any>[] = [
     accessorKey: 'candidate_gene',
     header: () => <GlossaryHeader label="Cand. Gene" term="candidate_gene" />,
     cell: ({ getValue }) => <CandidateGeneCell value={getValue()} />,
+  },
+  {
+    id: 'putative', meta: { wrap: true }, header: () => <GlossaryHeader label="Putative cand. (by position)" term="putative_candidate" />, enableSorting: false,
+    cell: ({ row }) => <PutativeCell id={row.original.id} />,
   },
   {
     accessorKey: 'reference', header: 'Reference',

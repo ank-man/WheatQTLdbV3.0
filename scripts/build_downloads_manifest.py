@@ -9,6 +9,7 @@ FILES = [
     ('QTL and MTA', 'multitrait_within_study.csv', 'Multi-trait QTL within studies', 'Loci one study reported for two or more traits at the same marker on the same chromosome, with the IDs of the QTL records grouped.'),
     ('QTL and MTA', 'epistatic.csv', 'Epistatic QTL (QTL x QTL)', 'Pairs of interacting QTL with both loci, positions, markers, LOD and PVE.'),
     ('QTL and MTA', 'metaqtl.csv', 'MetaQTL', 'Published meta-QTL with interval, markers and candidate genes.'),
+    ('Analyses', 'putative_candidates.csv.gz', 'Putative candidate genes by position', 'Top-ranked genes (score >= 2 of 4: expression in trait tissues, tissue preference, annotation, reported candidate) inside every QTL/MetaQTL physical interval. Computed, not reported by the studies.'),
     ('Analyses', 'hotspots.csv', 'QTL hotspots', 'Regions where more independent studies map QTL than chance (2-Mb windows, permutation test, q < 0.01), with traits, genes and candidate genes.'),
     ('Analyses', 'hotspot_windows.csv', 'Study support per 2-Mb window', 'Independent studies, records and traits in every 2-Mb window of RefSeq v1.0, with the permutation q-value.'),
     ('Genes and markers', 'candidate_genes.csv', 'Candidate genes', 'Candidate genes named by QTL and MetaQTL studies, with the trait and the number of records naming each.'),

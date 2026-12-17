@@ -173,7 +173,7 @@ export default function CandidateGenesPage() {
       <PageHero
         eyebrow="Data"
         title="Candidate genes"
-        subtitle="Genes proposed as underlying a mapped QTL interval, collected from every record that names one, with the link that fits the identifier: GrainGenes for a curated gene symbol, Ensembl Plants for an annotation gene model."
+        subtitle="Genes proposed as underlying a mapped QTL interval, collected from every record that names one, with the link that fits the identifier: an NCBI search for a gene symbol; Ensembl Plants, PGDD 2.0 and the expression profile for a RefSeq gene model."
         variant="side"
       />
       <AsyncBoundary loading={loading} error={error}>
@@ -182,17 +182,18 @@ export default function CandidateGenesPage() {
           development. To compare all candidate genes of one trait in one heatmap, open{' '}
           <Link className="underline" to="/expression?candidates=all">Gene expression → candidate genes by trait</Link>.
         </p>
-        <DataTable data={data} columns={columns} filename="wheatqtldb_candidate_genes.csv" />
+        <DataTable wrap data={data} columns={columns} filename="wheatqtldb_candidate_genes.csv" />
         <p className="mt-4 text-xs text-wheat-500">
           The <em>Identifier</em> column states what kind of thing was recorded, because the three
-          kinds are not interchangeable: a curated gene <strong>symbol</strong> has a GrainGenes
-          record, an annotation <strong>gene model</strong> is a feature on one specific assembly
-          release and is shown in Ensembl Plants, and a <strong>functional annotation</strong> (an
+          kinds are not interchangeable: a curated gene <strong>symbol</strong> opens an NCBI
+          search (Gene, Protein, Nucleotide, PubMed; Triticum), an annotation <strong>gene model</strong> is a
+          feature on one specific assembly release and is shown in Ensembl Plants and in PGDD 2.0 (synteny and
+          duplication type), with its expression profile, and a <strong>functional annotation</strong> (an
           InterPro domain description) is not an identifier at all and so carries no link.
         </p>
         <p className="mt-2 text-xs text-wheat-500">
-          GrainGenes (USDA-ARS) is the curatorial home of wheat gene symbols, markers and maps and
-          holds far more about each gene than this table. Positional browser links resolve against{' '}
+          Genes proposed by the studies are listed here; for genes suggested by position for every QTL
+          interval, see the <em>Putative cand. (by position)</em> column of the QTL and MetaQTL tables. Positional browser links resolve against{' '}
           <strong>{DEFAULT_ASSEMBLY}</strong>, which is the assembly Ensembl Plants serves for{' '}
           <em>Triticum aestivum</em>; a position recorded against a different assembly is not
           linked, rather than being sent to the wrong coordinate.
