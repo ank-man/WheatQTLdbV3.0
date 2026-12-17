@@ -1,4 +1,5 @@
 import { ColumnDef } from '@tanstack/react-table'
+import PgddGeneBadge from '../components/PgddGeneBadge'
 import { GeneStrip } from '../components/ExprProfile'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Dna, MapPin, BarChart3 } from 'lucide-react'
@@ -47,6 +48,7 @@ export const columns: ColumnDef<CandidateGeneRecord, any>[] = [
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
+          {MODEL.has(kind) && <PgddGeneBadge id={g} />}
         </span>
       )
     },

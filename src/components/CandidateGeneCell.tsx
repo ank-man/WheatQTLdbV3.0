@@ -1,4 +1,5 @@
 import { BarChart3, ExternalLink } from 'lucide-react'
+import PgddGeneBadge from './PgddGeneBadge'
 import { chrOfGene } from '../lib/expression'
 import { openGene } from './ExprProfile'
 import { ensemblGeneUrl, geneKind, ncbiSearchAllUrl } from '../lib/externalLinks'
@@ -37,6 +38,7 @@ export default function CandidateGeneCell({ value }: { value?: string | null }) 
                 <BarChart3 className="h-3 w-3" />
               </button>
             )}
+            {kind === 'model' && <PgddGeneBadge id={bare} />}
           </span>
         )
       })}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import PgddGeneBadge from './PgddGeneBadge'
 import { ExprStrip, openGene } from './ExprProfile'
 import { Download, ExternalLink } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
@@ -120,6 +121,7 @@ export default function GenePriorityTable({ genes, meta, candidates, trait: init
                   <td className="whitespace-nowrap px-2 py-1 font-mono">
                     <button type="button" className="underline decoration-wheat-300 hover:decoration-wheat-800" onClick={() => openGene(g.id)} title="Gene card: annotation and expression in 32 tissues">{g.id}</button>
                     {url && <a className="ml-1 inline-flex align-middle text-wheat-400 hover:text-wheat-800" href={url} target="_blank" rel="noreferrer" title="Open in Ensembl Plants"><ExternalLink className="h-3 w-3" /></a>}
+                    <PgddGeneBadge id={g.id} />
                     <div className="font-sans text-[10px] text-wheat-500">{g.chr}:{(g.start / 1e6).toFixed(3)} Mb</div>
                     {m && <div className="font-sans text-[10px] font-semibold text-amber-700">reported candidate of this QTL</div>}
                   </td>
