@@ -38,12 +38,21 @@
   },
   {
    "group": "Analyses",
+   "title": "Putative candidate genes by position",
+   "path": "putative_candidates.csv.gz",
+   "description": "Top-ranked genes (score >= 2 of 4: expression in trait tissues, tissue preference, annotation, reported candidate) inside every QTL/MetaQTL physical interval. Computed, not reported by the studies.",
+   "rows": 38641,
+   "columns": 11,
+   "bytes": 536664
+  },
+  {
+   "group": "Analyses",
    "title": "QTL hotspots",
    "path": "hotspots.csv",
    "description": "Regions where more independent studies map QTL than chance (2-Mb windows, permutation test, q < 0.01), with traits, genes and candidate genes.",
    "rows": 66,
    "columns": 21,
-   "bytes": 28812
+   "bytes": 28439
   },
   {
    "group": "Analyses",
@@ -52,7 +61,7 @@
    "description": "Independent studies, records and traits in every 2-Mb window of RefSeq v1.0, with the permutation q-value.",
    "rows": 7043,
    "columns": 8,
-   "bytes": 271348
+   "bytes": 271397
   },
   {
    "group": "Genes and markers",

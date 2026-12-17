@@ -20,6 +20,8 @@ interface Props<T extends object> {
   filename?: string
   searchableKeys?: (keyof T)[]
   pageSize?: number
+  /** Wrap long text in every cell instead of keeping each row on one line. Per column: meta: { wrap: true }. */
+  wrap?: boolean
 }
 
 export default function DataTable<T extends object>({
@@ -28,6 +30,7 @@ export default function DataTable<T extends object>({
   filename = 'data.csv',
   searchableKeys,
   pageSize = 25,
+  wrap = false,
 }: Props<T>) {
   // The table's own search box is kept in the URL (?find=), so a filtered table can be bookmarked or shared.
   const [params, setParams] = useSearchParams()
@@ -165,7 +168,8 @@ export default function DataTable<T extends object>({
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id} className="hover:bg-wheat-50">
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="whitespace-nowrap px-3 py-2 align-top">
+                  <td key={cell.id} className={`px-3 py-2 align-top ${wrap || (cell.column.columnDef.meta as { wrap?: boolean } | undefined)?.wrap
+                    ? 'min-w-[12rem] max-w-[30rem] whitespace-normal break-words' : 'whitespace-nowrap'}`}>
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

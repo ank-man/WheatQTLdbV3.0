@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import PutativeCell from '../components/PutativeCell'
 import { useSearchParams } from 'react-router-dom'
 import { ColumnDef } from '@tanstack/react-table'
 import { Filter, RotateCcw } from 'lucide-react'
@@ -102,6 +103,10 @@ const columns: ColumnDef<Row, any>[] = [
     accessorKey: 'candidate_gene',
     header: () => <GlossaryHeader label="Cand. Gene" term="candidate_gene" />,
     cell: ({ getValue }) => <CandidateGeneCell value={getValue()} />,
+  },
+  {
+    id: 'putative', meta: { wrap: true }, header: () => <GlossaryHeader label="Putative cand. (by position)" term="putative_candidate" />, enableSorting: false,
+    cell: ({ row }) => <PutativeCell id={row.original.id} />,
   },
   { accessorKey: 'method', header: () => <GlossaryHeader label="Method" term="method" /> },
   { accessorKey: 'year', header: 'Year' },
@@ -473,7 +478,7 @@ export default function AdvancedSearch() {
             </p>
             {tab === 'epistatic' && <DataTable data={epiRows} columns={epistaticColumns} filename="wheatqtldb_search_epistatic.csv" pageSize={50} />}
             {tab === 'metaqtl' && <DataTable data={metaRows} columns={metaColumns} filename="wheatqtldb_search_metaqtl.csv" pageSize={50} />}
-            {tab === 'genes' && <DataTable data={geneRows} columns={geneColumns} filename="wheatqtldb_search_candidate_genes.csv" pageSize={50} />}
+            {tab === 'genes' && <DataTable wrap data={geneRows} columns={geneColumns} filename="wheatqtldb_search_candidate_genes.csv" pageSize={50} />}
           </>
         )}
       </AsyncBoundary>
