@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   ColumnDef,
   flexRender,
@@ -7,9 +8,10 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   SortingState,
+  VisibilityState,
   useReactTable,
 } from '@tanstack/react-table'
-import { ArrowUpDown, ChevronLeft, ChevronRight, Download, HelpCircle, Search } from 'lucide-react'
+import { ArrowUpDown, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Columns3, Download, HelpCircle, Link2, Search } from 'lucide-react'
 import { downloadCSV } from '../lib/csv'
 
 interface Props<T extends object> {
@@ -27,16 +29,43 @@ export default function DataTable<T extends object>({
   searchableKeys,
   pageSize = 25,
 }: Props<T>) {
-  const [globalFilter, setGlobalFilter] = useState('')
+  // The table's own search box is kept in the URL (?find=), so a filtered table can be bookmarked or shared.
+  const [params, setParams] = useSearchParams()
+  const [globalFilter, setGlobalFilter] = useState(() => params.get('find') ?? '')
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const next = new URLSearchParams(window.location.search)
+      if (globalFilter) next.set('find', globalFilter); else next.delete('find')
+      if (next.toString() !== new URLSearchParams(window.location.search).toString()) setParams(next, { replace: true })
+    }, 300)
+    return () => clearTimeout(t)
+  }, [globalFilter, setParams])
   const [sorting, setSorting] = useState<SortingState>([])
+  // Hidden columns are remembered per table (by its download name) in this browser.
+  const visKey = `wqdb-cols:${filename}`
+  const [visibility, setVisibility] = useState<VisibilityState>(() => {
+    try { return JSON.parse(localStorage.getItem(visKey) || '{}') } catch { return {} }
+  })
+  useEffect(() => { try { localStorage.setItem(visKey, JSON.stringify(visibility)) } catch { /* private mode */ } }, [visKey, visibility])
+  const [colMenu, setColMenu] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (!colMenu) return
+    const close = (e: MouseEvent) => { if (!menuRef.current?.contains(e.target as Node)) setColMenu(false) }
+    document.addEventListener('mousedown', close)
+    return () => document.removeEventListener('mousedown', close)
+  }, [colMenu])
 
+  // Every word must appear somewhere in the row ("drought 2B" = drought records on 2B), in any field.
   const filtered = useMemo(() => {
-    if (!globalFilter) return data
-    const q = globalFilter.toLowerCase()
+    const words = globalFilter.toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) return data
     const keys = searchableKeys ?? (Object.keys(data[0] ?? {}) as (keyof T)[])
-    return data.filter((row) =>
-      keys.some((k) => String((row as any)[k] ?? '').toLowerCase().includes(q)),
-    )
+    return data.filter((row) => {
+      const blob = keys.map((k) => String((row as any)[k] ?? '')).join(' ').toLowerCase()
+      return words.every((w) => blob.includes(w))
+    })
   }, [data, globalFilter, searchableKeys])
 
   const table = useReactTable({
@@ -52,8 +81,10 @@ export default function DataTable<T extends object>({
           : String(v)
       },
     },
-    state: { sorting },
+    state: { sorting, columnVisibility: visibility },
     onSortingChange: setSorting,
+    onColumnVisibilityChange: setVisibility,
+    autoResetPageIndex: true,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -69,12 +100,35 @@ export default function DataTable<T extends object>({
           <input
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
-            placeholder="Search across all fields…"
+            placeholder="Filter these rows: every word must match (e.g. drought 2B)…"
             className="input pl-8"
           />
         </div>
         <span className="badge">{filtered.length.toLocaleString()} rows</span>
         <span className="hidden text-xs text-wheat-500 sm:inline">Hover a column's <HelpCircle className="inline h-3 w-3 align-text-bottom" /> for its definition</span>
+        <div className="relative" ref={menuRef}>
+          <button className="btn" onClick={() => setColMenu((v) => !v)} aria-expanded={colMenu} title="Show or hide columns">
+            <Columns3 className="h-4 w-4" /> Columns
+          </button>
+          {colMenu && (
+            <div className="absolute right-0 z-20 mt-1 max-h-80 w-56 overflow-auto rounded-lg border border-wheat-200 bg-white p-2 shadow-lg">
+              {table.getAllLeafColumns().map((c) => {
+                const h = c.columnDef.header
+                const label = typeof h === 'string' ? h : (c.columnDef as any).accessorKey ?? c.id
+                return (
+                  <label key={c.id} className="flex items-center gap-2 px-1 py-0.5 text-sm">
+                    <input type="checkbox" checked={c.getIsVisible()} onChange={c.getToggleVisibilityHandler()} /> {String(label).replace(/_/g, ' ')}
+                  </label>
+                )
+              })}
+              <button className="mt-1 w-full rounded px-1 py-0.5 text-left text-xs text-wheat-600 hover:bg-wheat-50" onClick={() => setVisibility({})}>Show all</button>
+            </div>
+          )}
+        </div>
+        <button className="btn" title="Copy a link to this view (filters included)"
+          onClick={() => { navigator.clipboard?.writeText(window.location.href).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500) }) }}>
+          <Link2 className="h-4 w-4" /> {copied ? 'Copied' : 'Link'}
+        </button>
         <button
           className="btn"
           onClick={() => downloadCSV(filename, filtered)}
@@ -85,9 +139,9 @@ export default function DataTable<T extends object>({
         </button>
       </div>
 
-      <div className="overflow-x-auto rounded-lg border border-wheat-200">
+      <div className="max-h-[75vh] overflow-auto rounded-lg border border-wheat-200">
         <table className="min-w-full divide-y divide-wheat-200 text-sm">
-          <thead className="bg-wheat-100">
+          <thead className="sticky top-0 z-10 bg-wheat-100 shadow-[0_1px_0_0_theme(colors.wheat.200)]">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((h) => (
@@ -120,7 +174,7 @@ export default function DataTable<T extends object>({
             {!table.getRowModel().rows.length && (
               <tr>
                 <td colSpan={columns.length} className="px-3 py-8 text-center text-wheat-600">
-                  No matching records.
+                  No matching records.{globalFilter && <> <button className="underline" onClick={() => setGlobalFilter('')}>Clear the filter “{globalFilter}”</button></>}
                 </td>
               </tr>
             )}
@@ -130,7 +184,8 @@ export default function DataTable<T extends object>({
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
         <div>
-          Page {table.getState().pagination.pageIndex + 1} of {table.getPageCount() || 1}
+          Page {table.getState().pagination.pageIndex + 1} of {(table.getPageCount() || 1).toLocaleString()}
+          {filtered.length > 0 && <span className="text-wheat-500"> · rows {(table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1).toLocaleString()}–{Math.min(filtered.length, (table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize).toLocaleString()} of {filtered.length.toLocaleString()}</span>}
         </div>
         <div className="flex items-center gap-2">
           <select
@@ -144,11 +199,17 @@ export default function DataTable<T extends object>({
               </option>
             ))}
           </select>
-          <button className="btn" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()}>
+          <button className="btn" onClick={() => table.setPageIndex(0)} disabled={!table.getCanPreviousPage()} aria-label="First page">
+            <ChevronsLeft className="h-4 w-4" />
+          </button>
+          <button className="btn" onClick={() => table.previousPage()} disabled={!table.getCanPreviousPage()} aria-label="Previous page">
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <button className="btn" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()}>
+          <button className="btn" onClick={() => table.nextPage()} disabled={!table.getCanNextPage()} aria-label="Next page">
             <ChevronRight className="h-4 w-4" />
+          </button>
+          <button className="btn" onClick={() => table.setPageIndex(table.getPageCount() - 1)} disabled={!table.getCanNextPage()} aria-label="Last page">
+            <ChevronsRight className="h-4 w-4" />
           </button>
         </div>
       </div>
