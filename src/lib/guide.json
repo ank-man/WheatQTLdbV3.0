@@ -10,12 +10,12 @@
       {
         "n": 1,
         "label": "Menu",
-        "text": "Every part of the database is one click away: Statistics, Map, Data, Search, Linkage maps, Publications, News and this Tutorial."
+        "text": "Every part of the database is one click away: Statistics, Map, Data, Search, Hotspots, Linkage maps, Publications, News and this Tutorial."
       },
       {
         "n": 2,
         "label": "Search box",
-        "text": "Type a QTL name, trait, marker, gene or author and press Search. The examples below (Drought, Rht-B1, Fhb1 …) run a search in one click."
+        "text": "Type a QTL name, trait, marker, gene ID, a region such as 6A:580-590 Mb, or an author, and press Search. The examples below run a search in one click."
       },
       {
         "n": 3,
@@ -65,7 +65,7 @@
       {
         "n": 1,
         "label": "Free text",
-        "text": "Matches QTL name, trait, parameter, marker, candidate gene, reference, cross and population."
+        "text": "Matches QTL name, trait, parameter, marker, candidate gene, reference, cross and population. A region (6A:580-590 Mb) or a gene ID finds the QTL whose physical interval covers it (section 4); epistasis or QTL x QTL opens the epistatic pairs."
       },
       {
         "n": 2,
@@ -110,10 +110,40 @@
     ]
   },
   {
+    "id": "search-locus",
+    "title": "Search by region or gene",
+    "intro": "Type a physical region or a RefSeq gene ID to see everything mapped there: the QTL and MetaQTL whose intervals overlap, the genes in the region, any hotspot, and links to synteny in PGDD 2.0.",
+    "image": "04-search-locus.png",
+    "width": 2800,
+    "height": 1960,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Region or gene",
+        "text": "6A:580-590, 6A:580-590 Mb, a base-pair range or TraesCS2B02G008900. Only records with a physical position are matched; those given in cM are not."
+      },
+      {
+        "n": 2,
+        "label": "What is there",
+        "text": "How many QTL/MTA and MetaQTL overlap the region (or contain the gene)."
+      },
+      {
+        "n": 3,
+        "label": "Genes in the region",
+        "text": "Ranked genes opens the genes ranked by expression and annotation evidence; the grid button beside it opens their tissue-expression heatmap in place."
+      },
+      {
+        "n": 4,
+        "label": "PGDD 2.0",
+        "text": "Synteny of bread wheat with durum wheat, T. urartu, einkorn and rice in PGDD 2.0 (Plant Genome Duplication Database), as dot plots or riparian plots. For a gene, its PGDD locus page as well."
+      }
+    ]
+  },
+  {
     "id": "data",
     "title": "Data tables",
     "intro": "The Data page lists every table in the database. Each opens as a sortable, searchable table that can be exported.",
-    "image": "04-data.png",
+    "image": "05-data.png",
     "width": 2800,
     "height": 1720,
     "callouts": [
@@ -138,32 +168,37 @@
     "id": "table",
     "title": "Working with a table",
     "intro": "Every table works the same way, whether it is QTL, MetaQTL, candidate genes or publications.",
-    "image": "05-table.png",
+    "image": "06-table.png",
     "width": 2800,
     "height": 1800,
     "callouts": [
       {
         "n": 1,
-        "label": "Search the table",
-        "text": "Filters the rows as you type, across all columns."
+        "label": "Filter the table",
+        "text": "Filters the rows as you type. Every word must appear somewhere in the row, so “drought 2B” keeps drought records on chromosome 2B. The filter is kept in the web address."
       },
       {
         "n": 2,
+        "label": "Columns and link",
+        "text": "Columns hides or shows columns (remembered in your browser); Link copies a link to this exact view."
+      },
+      {
+        "n": 3,
         "label": "Row count",
         "text": "The number of rows currently shown."
       },
       {
-        "n": 3,
+        "n": 4,
         "label": "Export CSV",
         "text": "Downloads the rows currently shown."
       },
       {
-        "n": 4,
+        "n": 5,
         "label": "Sort and definitions",
-        "text": "Click a column heading to sort by it; click again to reverse. Hover the small “?” for the definition of the column."
+        "text": "Click a column heading to sort by it; click again to reverse. Hover the small “?” for the definition of the column. The heading stays in view while you scroll."
       },
       {
-        "n": 5,
+        "n": 6,
         "label": "Reference",
         "text": "Opens the source publication. A dash means the source did not report that value."
       }
@@ -173,7 +208,7 @@
     "id": "statistics",
     "title": "Statistics",
     "intro": "The Statistics page summarises what the database holds. All numbers are computed from the current data when the page opens.",
-    "image": "06-statistics.png",
+    "image": "07-statistics.png",
     "width": 2800,
     "height": 2120,
     "callouts": [
@@ -198,7 +233,7 @@
     "id": "statistics-charts",
     "title": "Statistics: charts",
     "intro": "Below the trait table are charts by chromosome and publication year, and summaries of position type, species and literature coverage.",
-    "image": "07-statistics-charts.png",
+    "image": "08-statistics-charts.png",
     "width": 2800,
     "height": 2160,
     "callouts": [
@@ -228,7 +263,7 @@
     "id": "map-circos",
     "title": "Genome map: Circos view",
     "intro": "The Map page draws QTL and MetaQTL on the wheat genome. The Circos view shows all 21 chromosomes in a circle.",
-    "image": "08-map-circos.png",
+    "image": "09-map-circos.png",
     "width": 2800,
     "height": 3000,
     "callouts": [
@@ -273,7 +308,7 @@
     "id": "map-ideogram",
     "title": "Genome map: Ideogram view",
     "intro": "The Ideogram view lays the chromosomes side by side, each at its true physical length.",
-    "image": "09-map-ideogram.png",
+    "image": "10-map-ideogram.png",
     "width": 2800,
     "height": 2500,
     "callouts": [
@@ -288,7 +323,7 @@
     "id": "map-linkage",
     "title": "Genome map: Linkage (cM) view",
     "intro": "Many QTL were published with a genetic-map position only. They cannot be placed on the physical views, so they are drawn here on a centimorgan scale.",
-    "image": "10-map-linkage.png",
+    "image": "11-map-linkage.png",
     "width": 2800,
     "height": 2500,
     "callouts": [
@@ -308,7 +343,7 @@
     "id": "linkage-maps",
     "title": "Linkage maps",
     "intro": "Genetic maps behind the mapped QTL: the GrainGenes catalogue plus maps whose marker positions can be viewed here.",
-    "image": "11-linkage-maps.png",
+    "image": "12-linkage-maps.png",
     "width": 2800,
     "height": 2360,
     "callouts": [
@@ -333,7 +368,7 @@
     "id": "publications",
     "title": "Publications",
     "intro": "Every study behind a record, with its title, authors, journal, year and the number of records it contributed.",
-    "image": "12-publications.png",
+    "image": "13-publications.png",
     "width": 2800,
     "height": 1800,
     "callouts": [
@@ -358,7 +393,7 @@
     "id": "candidate-genes",
     "title": "Candidate genes",
     "intro": "Genes proposed as underlying a QTL, each with the link that suits its identifier.",
-    "image": "13-candidate-genes.png",
+    "image": "14-candidate-genes.png",
     "width": 2800,
     "height": 1720,
     "callouts": [
@@ -371,6 +406,116 @@
         "n": 2,
         "label": "Resources",
         "text": "Gene symbols open an NCBI search; gene models open in Ensembl Plants; a position opens the genome browser at that location."
+      }
+    ]
+  },
+  {
+    "id": "hotspots",
+    "title": "QTL hotspots",
+    "intro": "Hotspots are regions where more independent studies map QTL than chance would give: candidates for loci that act on several traits or recur across populations and environments.",
+    "image": "15-hotspots.png",
+    "width": 2800,
+    "height": 2360,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Summary",
+        "text": "Number of hotspots per subgenome, the share of the genome they cover and how many studies a 2-Mb window needs to be significant."
+      },
+      {
+        "n": 2,
+        "label": "Karyotype",
+        "text": "All 21 chromosomes to scale with hotspots in orange. Click a chromosome to show its profile below."
+      },
+      {
+        "n": 3,
+        "label": "Study profile",
+        "text": "Independent studies per 2-Mb window along the chosen chromosome; hover a bar for its counts. The dashed line is the significance threshold."
+      }
+    ]
+  },
+  {
+    "id": "hotspots-table",
+    "title": "QTL hotspots: the table",
+    "intro": "One row per hotspot, strongest first, with what is mapped there and the genes inside.",
+    "image": "16-hotspots-table.png",
+    "width": 2800,
+    "height": 1800,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Genes · grain · candidates",
+        "text": "Genes in the hotspot, how many are grain-preferential and how many were proposed as candidate genes. Click to rank them; the grid button opens the heatmap."
+      },
+      {
+        "n": 2,
+        "label": "Studies",
+        "text": "Independent studies with a QTL in the hotspot; a study counts once, however many records it has there."
+      },
+      {
+        "n": 3,
+        "label": "Traits",
+        "text": "The leading trait category, all categories and the most frequent traits, each counted once per study."
+      }
+    ]
+  },
+  {
+    "id": "expression",
+    "title": "Gene expression and prioritisation",
+    "intro": "The genes of a QTL interval, hotspot or region, ranked for follow-up by expression in the tissues where the trait is formed, annotation and reported candidate genes. Expression comes from 209 RNA-seq samples of 32 tissues (cv. Azhurnaya developmental atlas).",
+    "image": "17-expression.png",
+    "width": 2800,
+    "height": 2160,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Trait",
+        "text": "The trait decides which tissues count and which annotation words match: grain for quality, root for nutrient uptake, and so on. The tissue boxes can be changed by hand."
+      },
+      {
+        "n": 2,
+        "label": "Evidence",
+        "text": "One point each: Expr expressed in the trait tissues, Pref preferentially there, Func annotation matches the trait, Cand proposed as a candidate gene in WheatQTLdb."
+      },
+      {
+        "n": 3,
+        "label": "Profile",
+        "text": "The gene in 32 tissues from root to grain, coloured by tissue group. Click it, or the gene ID, for the gene card."
+      },
+      {
+        "n": 4,
+        "label": "Download",
+        "text": "The ranked list with every evidence column, as CSV."
+      }
+    ]
+  },
+  {
+    "id": "gene-card",
+    "title": "Gene card and PGDD 2.0",
+    "intro": "Any gene ID or profile strip opens the gene card: annotation, expression in every tissue, and links out, including the gene in PGDD 2.0.",
+    "image": "18-gene-card.png",
+    "width": 2800,
+    "height": 2300,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Gene and annotation",
+        "text": "Position on RefSeq v1.0, protein name and InterPro domains (UniProt), and the traits it was proposed for as a candidate gene."
+      },
+      {
+        "n": 2,
+        "label": "Links",
+        "text": "Ensembl Plants, UniProt and NCBI; Neighbouring genes lists the genes within 1 Mb."
+      },
+      {
+        "n": 3,
+        "label": "PGDD 2.0",
+        "text": "The gene’s locus page in PGDD 2.0 (duplication type, sequences) and synteny of bread wheat with durum, T. urartu, einkorn and rice."
+      },
+      {
+        "n": 4,
+        "label": "Expression",
+        "text": "TPM in each of the 32 tissues, grouped root, stem, leaf, spike and grain, with the peak group, tissue specificity (τ) and whether the gene is grain-preferential."
       }
     ]
   }
