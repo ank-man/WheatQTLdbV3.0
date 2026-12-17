@@ -86,6 +86,10 @@ export default function About() {
               <dt className="text-xs font-medium uppercase tracking-wide text-wheat-600">Licence</dt>
               <dd>MIT (code) · see <Link className="underline" to="/credits">Credits</Link> for data attribution</dd>
             </div>
+            <div>
+              <dt className="text-xs font-medium uppercase tracking-wide text-wheat-600">Companion resource</dt>
+              <dd><a className="underline" href="https://chibba.agtec.uga.edu/" target="_blank" rel="noreferrer">PGDD 2.0</a>: synteny and gene duplication; every wheat gene here links to its PGDD locus page</dd>
+            </div>
           </dl>
         </aside>
       </div>
