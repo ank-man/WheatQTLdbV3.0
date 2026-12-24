@@ -215,6 +215,49 @@ const SECTIONS = [
       { find: (p) => p.locator('[role=dialog]').getByText('Highest in'), side: 'left', label: 'Expression', text: 'TPM in each of the 32 tissues, grouped root, stem, leaf, spike and grain, with the peak group, tissue specificity (τ) and whether the gene is grain-preferential.' },
     ],
   },
+  // Worked example: one trait followed from the literature to a candidate gene.
+  // Grain hardness on 5DS is used because the answer is known (the Hardness
+  // locus: puroindolines and GSP-1), so a reader can check the tools against it.
+  {
+    id: 'example-trait', title: 'Worked example 1: find the QTL for a trait', url: '/search?q=hardness&chromosome=5D', height: 1000,
+    prep: async (p) => { await p.getByText('QTL records match').waitFor({ timeout: 90000 }); await p.evaluate(() => window.scrollTo(0, 235)) },
+    intro: 'Suppose you breed for milling quality and want the genes behind grain hardness. Type hardness in the search box and choose chromosome 5D. The table lists every hardness QTL and MTA on 5D, and the GWAS loci of Gill et al. (2025) and Yang et al. (2020) sit together near 3.6 Mb on the short arm.',
+    callouts: [
+      { find: (p) => p.getByPlaceholder(/^QTL, marker, gene ID/), side: 'top', label: 'Trait word', text: 'Any word of the trait or parameter: hardness also finds "grain hardness index" and "kernel hardness".' },
+      { find: (p) => p.locator('label', { hasText: 'Chromosome' }).locator('select'), side: 'bottom', label: 'Chromosome', text: 'Limit the list to 5D.' },
+      { find: (p) => p.getByText('QTL records match'), side: 'right', label: 'Matches', text: 'The records that match. Sort by position to see the cluster near 3.6 Mb; the reference column names the study behind each record.' },
+    ],
+  },
+  {
+    id: 'example-region', title: 'Worked example 2: what else maps to the region', url: '/search?q=5D%3A2.6-4.6%20Mb', height: 980,
+    prep: async (p) => { await p.getByText('Overlapping this region').waitFor({ timeout: 90000 }); await p.getByText('Overlapping this region').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -330)) },
+    intro: 'Search the interval itself, 5D:2.6-4.6 Mb (the 3.6 Mb peak with 1 Mb on each side). The summary shows how many QTL and MetaQTL overlap it, for which traits, and whether it falls in a hotspot, so you can tell a locus reported once from one found by several studies.',
+    callouts: [
+      { find: (p) => p.getByPlaceholder(/^QTL, marker, gene ID/), side: 'top', label: 'Region', text: 'Chromosome, start and end, in Mb or bp.' },
+      { find: (p) => p.getByText('Overlapping this region'), side: 'right', label: 'Overlapping records', text: 'QTL/MTA and MetaQTL whose physical intervals overlap the region, with their traits. Dough water absorption and flour brightness map here as well as hardness, as expected of a locus that sets grain texture.' },
+      { find: (p) => p.getByRole('link', { name: /Ranked genes/ }).first(), side: 'bottom', label: 'Ranked genes', text: 'Opens the genes of the region ranked for this trait (next step).' },
+    ],
+  },
+  {
+    id: 'example-genes', title: 'Worked example 3: rank the genes in the interval', url: '/expression?region=5D%3A2609944-4609944&label=Grain%20hardness%20QTL%2C%205DS&trait=Quality%20traits', height: 1080,
+    prep: async (p) => { await p.locator('button[aria-label^="Expression profile of"]').first().waitFor({ timeout: 90000 }); await p.getByText('One point each for').scrollIntoViewIfNeeded(); await p.evaluate(() => window.scrollBy(0, -260)) },
+    intro: 'The interval holds 33 high-confidence genes, 28 of them expressed. With the trait set to Quality traits, grain is the trait tissue, and the top-ranked gene is TraesCS5D02G004000, GSP-1 (Grain Softness Protein): expressed in grain (mean 6,962 TPM, under 1 TPM in root, stem, leaf and spike), grain-preferential, and annotated with a grain-texture function. GSP-1 lies in the Hardness locus beside the puroindoline genes, so the ranking has picked the known locus out of 33 genes without being told about it. Puroindoline-a (TraesCS5D02G004100), 20 kb away, scores only 1 because it shows no expression in this atlas: expression evidence ranks genes, it does not rule them out.',
+    callouts: [
+      { find: (p) => p.getByRole('combobox').filter({ hasText: /traits|tolerance|Yield/ }).first(), side: 'right', label: 'Trait', text: 'Quality traits: grain tissues count and grain-quality annotation words match.' },
+      { find: (p) => p.locator('tbody tr').first().locator('td').nth(3), side: 'bottom', label: 'Evidence', text: 'Expr, Pref and Func are lit for GSP-1: a score of 3 of 4.' },
+      { find: (p) => p.locator('button[aria-label^="Expression profile of"]').first(), side: 'bottom', label: 'Profile', text: 'The strip is pale everywhere except the five grain tissues.' },
+    ],
+  },
+  {
+    id: 'example-card', title: 'Worked example 4: check the candidate gene', url: '/expression?region=5D%3A2609944-4609944&label=Grain%20hardness%20QTL%2C%205DS&trait=Quality%20traits', height: 1150,
+    prep: async (p) => { await p.locator('button[aria-label^="Expression profile of"]').first().click({ timeout: 90000 }); await p.locator('[role=dialog]').getByText('Highest in').waitFor({ timeout: 30000 }) },
+    intro: 'The gene card confirms the call: expression peaks in the soft-dough kernel (15,762 TPM), and the PGDD 2.0 links show whether the gene is conserved in durum wheat, T. urartu, einkorn and rice. From here, the markers of the source studies and the gene sequence (Ensembl Plants) are the starting point for a KASP assay or for checking allelic variation in your own lines. The ranking suggests genes for follow-up; it does not prove that a gene causes the QTL.',
+    callouts: [
+      { find: (p) => p.locator('[role=dialog]').getByText('Highest in'), side: 'left', label: 'Grain only', text: 'Peak in grain, high tissue specificity, flagged grain-preferential.' },
+      { find: (p) => p.locator('[role=dialog]').getByText('PGDD 2.0:'), side: 'left', label: 'Conservation', text: 'Synteny with related genomes in PGDD 2.0.' },
+      { find: (p) => p.locator('[role=dialog]').getByRole('link', { name: /Ensembl Plants/ }), side: 'left', label: 'Sequence', text: 'Gene model and sequence for primer or marker design.' },
+    ],
+  },
 ]
 
 ;(async () => {

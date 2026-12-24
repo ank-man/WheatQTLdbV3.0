@@ -26,11 +26,6 @@
         "n": 4,
         "label": "Live counts",
         "text": "The number of QTL, MetaQTL, epistatic QTL pairs, multi-trait QTL and species, read from the current data. Click a number to open that table."
-      },
-      {
-        "n": 5,
-        "label": "Browse by trait",
-        "text": "Each tile shows how many QTL the trait has and opens the Search page with that trait already selected."
       }
     ]
   },
@@ -516,6 +511,106 @@
         "n": 4,
         "label": "Expression",
         "text": "TPM in each of the 32 tissues, grouped root, stem, leaf, spike and grain, with the peak group, tissue specificity (τ) and whether the gene is grain-preferential."
+      }
+    ]
+  },
+  {
+    "id": "example-trait",
+    "title": "Worked example 1: find the QTL for a trait",
+    "intro": "Suppose you breed for milling quality and want the genes behind grain hardness. Type hardness in the search box and choose chromosome 5D. The table lists every hardness QTL and MTA on 5D, and the GWAS loci of Gill et al. (2025) and Yang et al. (2020) sit together near 3.6 Mb on the short arm.",
+    "image": "19-example-trait.png",
+    "width": 2800,
+    "height": 2000,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Trait word",
+        "text": "Any word of the trait or parameter: hardness also finds \"grain hardness index\" and \"kernel hardness\"."
+      },
+      {
+        "n": 2,
+        "label": "Chromosome",
+        "text": "Limit the list to 5D."
+      },
+      {
+        "n": 3,
+        "label": "Matches",
+        "text": "The records that match. Sort by position to see the cluster near 3.6 Mb; the reference column names the study behind each record."
+      }
+    ]
+  },
+  {
+    "id": "example-region",
+    "title": "Worked example 2: what else maps to the region",
+    "intro": "Search the interval itself, 5D:2.6-4.6 Mb (the 3.6 Mb peak with 1 Mb on each side). The summary shows how many QTL and MetaQTL overlap it, for which traits, and whether it falls in a hotspot, so you can tell a locus reported once from one found by several studies.",
+    "image": "20-example-region.png",
+    "width": 2800,
+    "height": 1960,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Region",
+        "text": "Chromosome, start and end, in Mb or bp."
+      },
+      {
+        "n": 2,
+        "label": "Overlapping records",
+        "text": "QTL/MTA and MetaQTL whose physical intervals overlap the region, with their traits. Dough water absorption and flour brightness map here as well as hardness, as expected of a locus that sets grain texture."
+      },
+      {
+        "n": 3,
+        "label": "Ranked genes",
+        "text": "Opens the genes of the region ranked for this trait (next step)."
+      }
+    ]
+  },
+  {
+    "id": "example-genes",
+    "title": "Worked example 3: rank the genes in the interval",
+    "intro": "The interval holds 33 high-confidence genes, 28 of them expressed. With the trait set to Quality traits, grain is the trait tissue, and the top-ranked gene is TraesCS5D02G004000, GSP-1 (Grain Softness Protein): expressed in grain (mean 6,962 TPM, under 1 TPM in root, stem, leaf and spike), grain-preferential, and annotated with a grain-texture function. GSP-1 lies in the Hardness locus beside the puroindoline genes, so the ranking has picked the known locus out of 33 genes without being told about it. Puroindoline-a (TraesCS5D02G004100), 20 kb away, scores only 1 because it shows no expression in this atlas: expression evidence ranks genes, it does not rule them out.",
+    "image": "21-example-genes.png",
+    "width": 2800,
+    "height": 2160,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Trait",
+        "text": "Quality traits: grain tissues count and grain-quality annotation words match."
+      },
+      {
+        "n": 2,
+        "label": "Evidence",
+        "text": "Expr, Pref and Func are lit for GSP-1: a score of 3 of 4."
+      },
+      {
+        "n": 3,
+        "label": "Profile",
+        "text": "The strip is pale everywhere except the five grain tissues."
+      }
+    ]
+  },
+  {
+    "id": "example-card",
+    "title": "Worked example 4: check the candidate gene",
+    "intro": "The gene card confirms the call: expression peaks in the soft-dough kernel (15,762 TPM), and the PGDD 2.0 links show whether the gene is conserved in durum wheat, T. urartu, einkorn and rice. From here, the markers of the source studies and the gene sequence (Ensembl Plants) are the starting point for a KASP assay or for checking allelic variation in your own lines. The ranking suggests genes for follow-up; it does not prove that a gene causes the QTL.",
+    "image": "22-example-card.png",
+    "width": 2800,
+    "height": 2300,
+    "callouts": [
+      {
+        "n": 1,
+        "label": "Grain only",
+        "text": "Peak in grain, high tissue specificity, flagged grain-preferential."
+      },
+      {
+        "n": 2,
+        "label": "Conservation",
+        "text": "Synteny with related genomes in PGDD 2.0."
+      },
+      {
+        "n": 3,
+        "label": "Sequence",
+        "text": "Gene model and sequence for primer or marker design."
       }
     ]
   }

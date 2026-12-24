@@ -25,7 +25,7 @@ const TRAITS = [
 
 const TOOLS = [
   { to: '/search?q=6A%3A580-590%20Mb', icon: MapPin, title: 'Search a region or gene', tag: 'new', text: 'Type 6A:580-590 Mb or a TraesCS gene ID to get the QTL and MetaQTL mapped there, the genes inside, overlapping hotspots and synteny links.' },
-  { to: '/hotspots', icon: Flame, title: 'QTL hotspots', tag: 'new', text: '66 regions where more independent studies map QTL than chance would give, with their traits, genes and recurrent candidate genes.' },
+  { to: '/hotspots', icon: Flame, title: 'QTL hotspots', tag: 'new', text: 'Regions where more independent studies map QTL than chance would give, with their traits, genes and recurrent candidate genes.' },
   { to: '/expression', icon: BarChart3, title: 'Gene expression & ranking', tag: 'new', text: 'Genes of any interval ranked by expression in the trait tissues (32 tissues, root to grain), annotation and reported candidates.' },
   { to: '/map', icon: Layers, title: 'Genome map', text: 'Circos, ideogram and linkage-map views of where QTL and MetaQTL fall on the 21 chromosomes.' },
   { to: '/data/multi-trait', icon: GitMerge, title: 'Multi-trait QTL', text: 'Pleiotropic loci: curated multi-trait QTL and loci co-mapped for several traits within the same study.' },

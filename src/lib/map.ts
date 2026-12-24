@@ -210,12 +210,20 @@ const TURGIDUM_GROUP = new Set([
   'triticum turgidum subsp. dicoccum',
   'triticum turgidum ssp. dicoccoides',
   'triticum turgidum ssp. dicoccum',
+  'triticum turgidum subsp. durum',
+  'triticum turgidum ssp. durum',
 ])
 
 export function normalizeSpecies(s: string): string {
   const trimmed = s.trim()
-  const key = trimmed.toLowerCase().replace(/\s+/g, ' ')
-  return TURGIDUM_GROUP.has(key) ? 'Triticum turgidum' : trimmed
+  // Curators abbreviate genera ("T.turgidum", "Ae. tauschii"); spell them out
+  // so one species is not counted, or offered in Search, under several names.
+  const full = trimmed
+    .replace(/^T\.\s*/i, 'Triticum ')
+    .replace(/^Ae\.\s*/i, 'Aegilops ')
+    .replace(/\s+/g, ' ')
+  const key = full.toLowerCase()
+  return TURGIDUM_GROUP.has(key) ? 'Triticum turgidum' : full
 }
 
 export function chromosomeSortKey(chromosome: string): number {
