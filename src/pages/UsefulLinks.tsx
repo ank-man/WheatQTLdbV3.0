@@ -21,7 +21,7 @@ const resources: Resource[] = [
     name: 'GrainGenes',
     url: 'https://wheat.pw.usda.gov/GG3/',
     desc: 'USDA-ARS database for Triticeae and Avena — genetic stocks, maps, markers, and sequences.',
-    logo: '/images/logos/graingenes.svg',
+    logo: '/images/logos/graingenes-mark.png',
     category: 'Database'
   },
   {

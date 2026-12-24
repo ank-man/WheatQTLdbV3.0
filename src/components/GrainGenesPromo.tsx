@@ -1,7 +1,17 @@
 import { ExternalLink } from 'lucide-react'
 import { grainGenesUrl } from '../lib/externalLinks'
 
-const logo = `${import.meta.env.BASE_URL}images/logos/graingenes.svg`
+const logo = `${import.meta.env.BASE_URL}images/logos/graingenes-mark.png`
+
+/** The GrainGenes mark with its name, as in the GrainGenes site header. */
+function GgLogo({ size }: { size: 'sm' | 'lg' }) {
+  return (
+    <span className="inline-flex items-center gap-2">
+      <img src={logo} alt="" className={size === 'lg' ? 'h-12 w-12' : 'h-8 w-8'} loading="lazy" />
+      <span className={`font-semibold tracking-tight text-[#2b2b2b] ${size === 'lg' ? 'text-2xl' : 'text-base'}`}>GrainGenes</span>
+    </span>
+  )
+}
 const GG = 'https://wheat.pw.usda.gov/GG3/'
 const GG_BROWSERS = 'https://wheat.pw.usda.gov/jb/'
 
@@ -13,7 +23,7 @@ export default function GrainGenesPromo({ variant = 'inline', context }: { varia
   if (variant === 'inline') {
     return (
       <aside className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-200 bg-gradient-to-r from-amber-50 to-white px-4 py-3 text-sm">
-        <img src={logo} alt="GrainGenes" className="h-8 w-auto" loading="lazy" />
+        <GgLogo size="sm" />
         <p className="min-w-[16rem] flex-1 text-wheat-800">
           {context ?? 'Need more on a gene or marker?'} <strong>GrainGenes</strong> curates wheat gene symbols, markers,
           genetic maps, QTL and genetic stocks; gene and marker names in WheatQTLdb link to their GrainGenes reports.
@@ -27,7 +37,7 @@ export default function GrainGenesPromo({ variant = 'inline', context }: { varia
   return (
     <section className="overflow-hidden rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 via-white to-green-50">
       <div className="grid items-center gap-6 p-6 sm:p-8 md:grid-cols-[auto_1fr_auto]">
-        <a href={GG} target="_blank" rel="noreferrer" className="justify-self-center"><img src={logo} alt="GrainGenes — a database for Triticeae and Avena" className="h-16 w-auto" loading="lazy" /></a>
+        <a href={GG} target="_blank" rel="noreferrer" className="justify-self-center"><GgLogo size="lg" /></a>
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-700">Companion resource</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-wheat-900">Genes, markers and maps in GrainGenes</h2>
