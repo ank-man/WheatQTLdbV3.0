@@ -301,5 +301,39 @@ export function pgddGeneUrl(id: string): string | null {
   if (!pgddT || pgddT.missing.includes(id)) return null
   return `${PGDD}/locus/gene/Triae_${id}.${pgddT.suffix[id] ?? 1}`
 }
+/** PGDD id (Triae_<RefSeq v1.1 id>.<transcript>) of a wheat gene id in v1.0 or v1.1 form; null when PGDD does not hold it. Call after loadPgdd(). */
+export function pgddGeneId(id: string): string | null {
+  const v11 = id.trim().replace(/^\((?:HC|LC)\)\s*/i, '').replace(/\.\d+$/, '').replace(/^(TraesCS(?:[1-7][ABD]|U))01G/i, '$102G')
+  if (!pgddT || !/^TraesCS[1-7][ABD]02G\d{6}$/i.test(v11) || pgddT.missing.includes(v11)) return null
+  return `Triae_${v11}.${pgddT.suffix[v11] ?? 1}`
+}
+export const pgddLocusUrl = (pgddId: string) => `${PGDD}/locus/gene/${encodeURIComponent(pgddId)}`
+
+/** One collinear block holding the gene, as PGDD 2.0 /api/locus/blocks returns it. */
+export type PgddBlock = {
+  block_id: string; partner_species: string; partner_species_code: string; relation: string; family: string
+  chr_b: string; start_b: number; end_b: number; anchors: number; score: number; orientation: string
+  is_anchor: boolean; partner_gene: string | null
+}
+/** Microsynteny of the gene's neighbourhood, as PGDD 2.0 /api/locus/microsynteny returns it. */
+export type PgddMicro = {
+  centre: number; n_genomes_total: number; retention: number[]
+  window: { gene: string; start: number; end: number }[]
+  genomes: { code: string; species: string; relation: string; chr: string; orient: string; copies: number; cells: (string | null)[] }[]
+}
+const pgddCache = new Map<string, Promise<unknown>>()
+function pgddJson<T>(path: string): Promise<T> {
+  if (!pgddCache.has(path)) {
+    const p = fetch(`${PGDD}${path}`).then((r) => { if (!r.ok) throw new Error(`PGDD ${r.status}`); return r.json() })
+    p.catch(() => pgddCache.delete(path))
+    pgddCache.set(path, p)
+  }
+  return pgddCache.get(path) as Promise<T>
+}
+export const pgddBlocks = (pgddId: string) =>
+  pgddJson<{ blocks: PgddBlock[]; n_genomes: number }>(`/api/locus/blocks?gene=${encodeURIComponent(pgddId)}&per_page=200`)
+export const pgddMicrosynteny = (pgddId: string, flank = 5) =>
+  pgddJson<PgddMicro>(`/api/locus/microsynteny?gene=${encodeURIComponent(pgddId)}&flank=${flank}&max=20`)
+
 export const pgddDotplotUrl = (partner: string) => `${PGDD}/dotplot-app/?sp1=Triae&sp2=${partner}`
 export const pgddRiparianUrl = (partner: string) => `${PGDD}/riparian-app/?sp1=Triae&sp2=${partner}`

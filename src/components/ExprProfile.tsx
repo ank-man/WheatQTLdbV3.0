@@ -6,6 +6,7 @@ import { Annotation } from '../lib/prioritize'
 import { ensemblGeneUrl, ncbiSearchAllUrl } from '../lib/externalLinks'
 import ExpressionHeatmap from './ExpressionHeatmap'
 import PgddLinks from './PgddLinks'
+import PgddSynteny from './PgddSynteny'
 
 /** One colour per tissue group (root, stem, leaf, spike, grain), as in the heatmap. */
 export const GROUP_COLOR: Record<string, string> = { root: '#8d6e4a', stem: '#6b8e23', leaf: '#2e8b57', spike: '#c28f1c', grain: '#c2410c' }
@@ -101,6 +102,7 @@ function GeneCard({ id }: { id: string }) {
       </div>
       <div className="mb-3"><PgddLinks gene={g.id} compact /></div>
       <GeneProfilePanel g={g} meta={s.meta} />
+      <div className="mt-4"><PgddSynteny gene={g.id} /></div>
     </div>
   )
 }
