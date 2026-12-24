@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { ColumnDef } from '@tanstack/react-table'
 import { GitBranch, Info, ExternalLink } from 'lucide-react'
 import PageHero from '../components/PageHero'
+import GrainGenesPromo from '../components/GrainGenesPromo'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import LinkageMapViewer, { MapLocus } from '../components/LinkageMapViewer'
@@ -91,6 +92,8 @@ export default function LinkageMapsPage() {
         subtitle="Marker-order maps underlying the mapped QTL: the GrainGenes catalogue of Triticeae maps, plus maps rebuilt from open-access papers where the marker positions themselves are available to plot."
         variant="side"
       />
+
+      <div className="mb-6"><GrainGenesPromo context="Most of these maps are catalogued in GrainGenes, with their markers and primer sequences." /></div>
 
       <AsyncBoundary loading={maps.loading || loci.loading} error={maps.error ?? loci.error}>
         {maps.data.length === 0 ? (

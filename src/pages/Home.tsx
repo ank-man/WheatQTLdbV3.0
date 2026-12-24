@@ -2,6 +2,7 @@ import { FormEvent, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowRight, BarChart3, GitMerge, BookOpen, Check, Copy, Database, Download, Flame, Layers, MapPin, Search } from 'lucide-react'
 import PgddPromo from '../components/PgddPromo'
+import GrainGenesPromo from '../components/GrainGenesPromo'
 import { useCSV } from '../lib/useCSV'
 import { QTLRecord, MetaQTLRecord, EpistaticRecord } from '../lib/types'
 import NewsList from '../components/NewsList'
@@ -179,6 +180,8 @@ export default function Home() {
       </section>
 
       <PgddPromo variant="band" />
+
+      <GrainGenesPromo variant="band" />
 
       {/* BROWSE BY TRAIT */}
       <section>

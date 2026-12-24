@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { ExternalLink, Dna, MapPin, BarChart3 } from 'lucide-react'
 import { chrOfGene } from '../lib/expression'
 import PageHero from '../components/PageHero'
+import GrainGenesPromo from '../components/GrainGenesPromo'
 import DataTable from '../components/DataTable'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
@@ -198,6 +199,7 @@ export default function CandidateGenesPage() {
           <em>Triticum aestivum</em>; a position recorded against a different assembly is not
           linked, rather than being sent to the wrong coordinate.
         </p>
+        <div className="mt-6"><GrainGenesPromo context="Gene symbols such as Vrn-A1 or Lr34 have a curated record in GrainGenes." /></div>
       </AsyncBoundary>
     </div>
   )
