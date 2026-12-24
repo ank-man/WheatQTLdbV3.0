@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { CircleDot } from 'lucide-react'
 import { useCSV } from '../lib/useCSV'
+import { dataUrl } from '../lib/dataUrl'
 import {
   MapItem,
   MetaQTLItem,
@@ -168,9 +169,8 @@ export default function CircosMap({
   const [blocks, setBlocks] = useState<Block[]>([])
   const [land, setLand] = useState<Landscape | null>(null)
   useEffect(() => {
-    const base = import.meta.env.BASE_URL
-    fetch(`${base}data/homoeolog_blocks.json`).then((r) => r.json()).then(setBlocks).catch(() => {})
-    fetch(`${base}data/landscape.json`).then((r) => r.json()).then(setLand).catch(() => {})
+    fetch(dataUrl(`homoeolog_blocks.json`)).then((r) => r.json()).then(setBlocks).catch(() => {})
+    fetch(dataUrl(`landscape.json`)).then((r) => r.json()).then(setLand).catch(() => {})
   }, [])
   const toggle = (k: keyof Tracks) => setTracks((t) => ({ ...t, [k]: !t[k] }))
 

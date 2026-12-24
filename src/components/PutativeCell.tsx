@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import { openGene } from './ExprProfile'
 import PgddGeneBadge from './PgddGeneBadge'
+import { dataUrl } from '../lib/dataUrl'
 
 type Table = { genes: string[]; names: string[]; records: Record<string, [number, number, string][]>; top: number; min_score: number }
 let table: Table | null = null
 let pending: Promise<Table> | null = null
 export function loadPutative(): Promise<Table> {
   if (table) return Promise.resolve(table)
-  pending ??= fetch(`${import.meta.env.BASE_URL}data/putative_candidates.json`).then((r) => r.json()).then((j) => (table = j as Table))
+  pending ??= fetch(dataUrl(`putative_candidates.json`)).then((r) => r.json()).then((j) => (table = j as Table))
   return pending
 }
 

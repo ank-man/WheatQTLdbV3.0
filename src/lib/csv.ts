@@ -1,10 +1,11 @@
 import Papa from 'papaparse'
+import { dataUrl } from './dataUrl'
 
 const cache = new Map<string, unknown[]>()
 
 export async function loadCSV<T>(path: string): Promise<T[]> {
   if (cache.has(path)) return cache.get(path) as T[]
-  const url = `${import.meta.env.BASE_URL}data/${path}`
+  const url = dataUrl(path)
 
   // Opening the built index.html straight from disk is the one failure mode
   // that looks like broken data but is not: on file:// every fetch of a

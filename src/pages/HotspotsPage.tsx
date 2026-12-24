@@ -10,6 +10,7 @@ import { useCSV } from '../lib/useCSV'
 import { CHROMOSOMES } from '../lib/expression'
 import { HeatmapButton } from '../components/ExprProfile'
 import PgddPromo from '../components/PgddPromo'
+import { dataUrl } from '../lib/dataUrl'
 
 type Hotspot = {
   hotspot_id: string; chromosome: string; start: string; end: string; size_mb: string
@@ -137,7 +138,7 @@ export default function HotspotsPage() {
   const hs = useCSV<Hotspot>('hotspots.csv')
   const win = useCSV<Win>('hotspot_windows.csv')
   const [s, setS] = useState<Summary | null>(null)
-  useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/hotspots_summary.json`).then((r) => r.json()).then(setS).catch(() => {}) }, [])
+  useEffect(() => { fetch(dataUrl(`hotspots_summary.json`)).then((r) => r.json()).then(setS).catch(() => {}) }, [])
   const [chr, setChr] = useState('6A')
   const onChr = hs.data.filter((h) => h.chromosome === chr)
   return (

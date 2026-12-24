@@ -1,4 +1,5 @@
 import { DEFAULT_ASSEMBLY } from './assemblies'
+import { dataUrl } from './dataUrl'
 
 /**
  * Deep links from a record out to the community resources that hold more about
@@ -185,7 +186,7 @@ let verified: Set<string> | null = null
 let verifiedP: Promise<Set<string>> | null = null
 export function loadVerifiedAccessions(): Promise<Set<string>> {
   if (verified) return Promise.resolve(verified)
-  verifiedP ??= fetch(`${import.meta.env.BASE_URL}data/ncbi_marker_accessions.json`)
+  verifiedP ??= fetch(dataUrl(`ncbi_marker_accessions.json`))
     .then((r) => (r.ok ? r.json() : {})).then((j) => (verified = new Set(Object.keys(j)))).catch(() => (verified = new Set()))
   return verifiedP
 }
@@ -203,7 +204,7 @@ let idStudies: Set<string> | null = null
 let idP: Promise<Set<string>> | null = null
 export function loadIdStudies(): Promise<Set<string>> {
   if (idStudies) return Promise.resolve(idStudies)
-  idP ??= fetch(`${import.meta.env.BASE_URL}data/position_flags.json`).then((r) => (r.ok ? r.json() : {}))
+  idP ??= fetch(dataUrl(`position_flags.json`)).then((r) => (r.ok ? r.json() : {}))
     .then((j: Record<string, string[]>) => (idStudies = new Set(Object.entries(j).filter(([, f]) => f.includes('associated_markers')).map(([k]) => k))))
     .catch(() => (idStudies = new Set()))
   return idP
@@ -258,7 +259,7 @@ export function markerLinks(raw: string | null | undefined, chromosome?: string,
  */
 // DOIs in the data that doi.org reports as unregistered (public/data/bad_dois.json).
 const badDois = new Set<string>()
-fetch(`${import.meta.env.BASE_URL}data/bad_dois.json`).then((r) => (r.ok ? r.json() : [])).then((a: string[]) => a.forEach((x) => badDois.add(x.toLowerCase()))).catch(() => {})
+fetch(dataUrl(`bad_dois.json`)).then((r) => (r.ok ? r.json() : [])).then((a: string[]) => a.forEach((x) => badDois.add(x.toLowerCase()))).catch(() => {})
 
 export function referenceUrl(doi?: string | null, reference?: string | null): string | null {
   const d = String(doi ?? '').trim().replace(/(10\.\d{4,9}\/)\s+/, '$1')
@@ -291,7 +292,7 @@ let pgddT: PgddTable | null = null
 let pgddP: Promise<PgddTable> | null = null
 export function loadPgdd(): Promise<PgddTable> {
   if (pgddT) return Promise.resolve(pgddT)
-  pgddP ??= fetch(`${import.meta.env.BASE_URL}data/expression/pgdd_triae.json`).then((r) => r.json())
+  pgddP ??= fetch(dataUrl(`expression/pgdd_triae.json`)).then((r) => r.json())
     .then((j) => (pgddT = j as PgddTable)).catch(() => (pgddT = { suffix: {}, missing: [] }))
   return pgddP
 }

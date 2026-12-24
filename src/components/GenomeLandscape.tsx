@@ -1,5 +1,6 @@
 import { RefObject, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { dataUrl } from '../lib/dataUrl'
 
 type Chr = { length: number; genes: number[]; grain_pref: number[]; studies: Record<string, number[]>; records: Record<string, number[]> }
 type Land = { bin_mb: number; categories: string[]; hotspots: [string, string, number, number][]; chromosomes: Record<string, Chr> }
@@ -28,7 +29,7 @@ export default function GenomeLandscape({ svgRef, genomeFilter = 'all', dark = f
   const [geneTrack, setGeneTrack] = useState<'genes' | 'grain_pref'>('genes')
   const [hover, setHover] = useState<{ x: number; y: number; html: string } | null>(null)
   const navigate = useNavigate()
-  useEffect(() => { fetch(`${import.meta.env.BASE_URL}data/landscape.json`).then((r) => r.json()).then(setLand).catch(() => {}) }, [])
+  useEffect(() => { fetch(dataUrl(`landscape.json`)).then((r) => r.json()).then(setLand).catch(() => {}) }, [])
 
   const chrs = CHRS.filter((c) => genomeFilter === 'all' || c.endsWith(genomeFilter))
   const scale = useMemo(() => {

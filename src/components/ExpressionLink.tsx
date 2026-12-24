@@ -3,13 +3,14 @@ import { Link } from 'react-router-dom'
 import { BarChart3 } from 'lucide-react'
 import { recordRegion, regionText } from '../lib/expression'
 import { HeatmapButton } from './ExprProfile'
+import { dataUrl } from '../lib/dataUrl'
 
 type Counts = Record<string, [number, number, number]>
 let counts: Counts | null = null
 let pending: Promise<Counts> | null = null
 export function loadCounts(): Promise<Counts> {
   if (counts) return Promise.resolve(counts)
-  pending ??= fetch(`${import.meta.env.BASE_URL}data/expression/interval_counts.json`)
+  pending ??= fetch(dataUrl(`expression/interval_counts.json`))
     .then((r) => (r.ok ? r.json() : {})).then((j) => (counts = j)).catch(() => (counts = {}))
   return pending
 }

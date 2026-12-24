@@ -409,10 +409,10 @@ export default function AdvancedSearch() {
                 <Select value={f.subTrait} onChange={(v) => setF({ ...f, subTrait: v })} options={subTraitOpts} />
               </Field>
             )}
-            <Field label="Chromosomes">
+            <Field label="Chromosome">
               <Select value={f.chromosome} onChange={(v) => setF({ ...f, chromosome: v })} options={chrOpts} />
             </Field>
-            <Field label="Subgenomes">
+            <Field label="Subgenome">
               <Select value={f.subgenome} onChange={(v) => setF({ ...f, subgenome: v })} options={['A', 'B', 'D']} />
             </Field>
             <Field label="PVE / R² (%)">

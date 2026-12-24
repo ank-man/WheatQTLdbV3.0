@@ -1,4 +1,5 @@
 import { ASSEMBLIES, DEFAULT_ASSEMBLY } from './assemblies'
+import { dataUrl } from './dataUrl'
 
 /**
  * Gene expression across wheat development (scripts/build_expression.py).
@@ -44,7 +45,7 @@ type Row = [string, number, number, string, number, number, number, ...number[]]
 const cache = new Map<string, Promise<unknown>>()
 function getJSON<T>(name: string): Promise<T> {
   if (!cache.has(name)) {
-    const p = fetch(`${import.meta.env.BASE_URL}data/expression/${name}`).then((r) => {
+    const p = fetch(dataUrl(`expression/${name}`)).then((r) => {
       if (!r.ok) throw new Error(`Could not load expression data (${name}, HTTP ${r.status})`)
       return r.json()
     })

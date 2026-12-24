@@ -1,4 +1,5 @@
 import { ASSEMBLIES, Assembly, DEFAULT_ASSEMBLY, assemblyFor, lengthDelta } from './assemblies'
+import { dataUrl } from './dataUrl'
 
 /**
  * Conversion of coordinates between wheat reference assemblies.
@@ -190,7 +191,7 @@ export type LiftoverManifest = {
 
 let manifestP: Promise<LiftoverManifest | null> | null = null
 export function liftoverManifest(): Promise<LiftoverManifest | null> {
-  manifestP ??= fetch(`${import.meta.env.BASE_URL}data/liftover/manifest.json`)
+  manifestP ??= fetch(dataUrl(`liftover/manifest.json`))
     .then((r) => (r.ok ? r.json() : null)).catch(() => null)
   return manifestP
 }
@@ -205,7 +206,7 @@ export async function ensureChain(from: string, to: string): Promise<boolean> {
       const m = await liftoverManifest()
       const pair = m?.pairs.find((p) => p.from === from && p.to === to)
       if (!pair) return false
-      const r = await fetch(`${import.meta.env.BASE_URL}data/liftover/${pair.file}`)
+      const r = await fetch(dataUrl(`liftover/${pair.file}`))
       if (!r.ok) return false
       return loadChain(from, to, await r.text()) > 0
     })().catch(() => false))
