@@ -133,15 +133,27 @@ console.log('\nrecords no rule claims (top distinct trait||parameter)')
 // out of the fields since, which changes which rows are exact duplicates and,
 // for a few rows, which rule matches first. Anything other than TABLE + DRIFT
 // is a regression and fails the rebuild.
+//
+// Curation drop of 2026-12-23 ("Quality traits_additional data_final_GS_DKS.xls",
+// 2,064 rows, 1 an exact duplicate) raised the total from 80,641 to 82,703 and
+// moved TWO entries above. Every new row carries the trait "Quality traits":
+//   Quality traits  4,370 -> 6,430  (+2,060)
+//   Yield          14,728 -> 14,731 (+3)
+// The three Yield rows are "Flour yield", a milling-quality parameter. It is
+// counted as Yield because the Yield rule tests the parameter for "yield"
+// first, which is also how the other 111 flour-yield records already on file
+// were counted for the published table - so this is the existing behaviour,
+// not drift. Narrowing that rule would move all 114 at once and restate the
+// published Yield and Quality figures; see the warning in src/lib/map.ts.
 // ---------------------------------------------------------------------------
 const TABLE: Record<string, number> = {
   'Nutrient use efficiency': 6983, 'Waterlogging tolerance': 356, 'Salt tolerance': 3545,
   'Heat stress tolerance': 4008, 'Pre-harvest sprouting': 967, 'Drought tolerance': 18430,
   'Frost tolerance': 100, 'Nematode resistance': 502, 'Insect resistance': 202,
   'Bacterial resistance': 97, 'Fungal resistance': 9085, 'Viral resistance': 80,
-  Biofortification: 7502, 'Herbicide tolerance': 366, Yield: 14728, Developmental: 4149,
+  Biofortification: 7502, 'Herbicide tolerance': 366, Yield: 14731, Developmental: 4149,
   'Physiological traits': 930, 'Plant morphology': 2981, 'Grain morphology': 1259,
-  'Quality traits': 4370, Other: 1,
+  'Quality traits': 6430, Other: 1,
 }
 const DRIFT: Record<string, number> = {
   Yield: 1, 'Quality traits': 4, 'Fungal resistance': -1, Biofortification: -4, Other: -1,

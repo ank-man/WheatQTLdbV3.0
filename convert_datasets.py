@@ -22,6 +22,7 @@ SOURCES = [
     "Final_data/Updated data (2.0+3.0)/Data with v2.0",
     "Final_data/Updated data (2.0+3.0)/multitrait qtl",
     "Final_data/Updated data (2.0+3.0)/Epistatic QTLs_v3.0.xlsx",
+    "Final_data/Updated data (2.0+3.0)/Epistasis quality.xlsx",
 ]
 
 # ---------------------------------------------------------------------------
@@ -535,7 +536,12 @@ def sheet_type(sheet_name, file_name=""):
         if any(k in fn for k in ("metaqtl", "meta-qtl", "mqtl")) or \
            ("mqtl" in fn or "metaqtl" in fn):
             return "metaqtl"
-        if "epistatic" in fn or "eqtl" in fn_tokens:
+        # Both spellings, as in the sheet-name test above: "epistasis" and
+        # "epistatic" share only the prefix "epista", so neither substring
+        # matches the other. Without "epistasi" here, "Epistasis quality.xlsx"
+        # (sheet "Sheet1", so classified by filename) landed in the QTL table
+        # and its 63 two-locus rows were read as single-locus QTL.
+        if any(k in fn for k in ("epistatic", "epistasi")) or "eqtl" in fn_tokens:
             return "epistatic"
         return "qtl"
     return "skip"
