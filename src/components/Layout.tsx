@@ -11,6 +11,7 @@ const NAV = [
   { to: '/data', label: 'Data' },
   { to: '/search', label: 'Search' },
   { to: '/hotspots', label: 'Hotspots' },
+  { to: '/pangenome', label: 'Pangenome' },
   { to: '/data/linkage-maps', label: 'Linkage maps' },
   { to: '/publications', label: 'Publications' },
   { to: '/news', label: 'News' },

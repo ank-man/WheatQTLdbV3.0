@@ -1,3 +1,4 @@
+import PanGenePanel from './PanGenePanel'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ExternalLink, Grid3x3, X } from 'lucide-react'
@@ -102,6 +103,7 @@ function GeneCard({ id }: { id: string }) {
       </div>
       <div className="mb-3"><PgddLinks gene={g.id} compact /></div>
       <GeneProfilePanel g={g} meta={s.meta} />
+      <div className="mt-4"><PanGenePanel gene={g.id} /></div>
       <div className="mt-4"><PgddSynteny gene={g.id} /></div>
     </div>
   )
