@@ -1,0 +1,410 @@
+{
+ "n_lines": 5105,
+ "n_edges": 8036,
+ "n_rows_source": 4051,
+ "n_varieties": 4084,
+ "n_crosses": 1021,
+ "resolved": {
+  "parsed from the cross in the name": 9
+ },
+ "n_reported_both": 4009,
+ "n_unresolved": 1087,
+ "n_founders_labelled": 1087,
+ "max_generations": 33,
+ "mean_generations": 8.77,
+ "n_with_year": 1929,
+ "n_countries": 47,
+ "countries": [
+  [
+   "United Kingdom",
+   665
+  ],
+  [
+   "France",
+   356
+  ],
+  [
+   "Germany",
+   279
+  ],
+  [
+   "United States",
+   178
+  ],
+  [
+   "Sweden",
+   139
+  ],
+  [
+   "Australia",
+   97
+  ],
+  [
+   "Netherlands",
+   72
+  ],
+  [
+   "Mexico",
+   50
+  ],
+  [
+   "Belgium",
+   47
+  ],
+  [
+   "Canada",
+   47
+  ],
+  [
+   "Finland",
+   41
+  ],
+  [
+   "Italy",
+   34
+  ],
+  [
+   "Austria",
+   31
+  ],
+  [
+   "Russia",
+   31
+  ],
+  [
+   "Norway",
+   19
+  ],
+  [
+   "Denmark",
+   18
+  ],
+  [
+   "Argentina",
+   16
+  ],
+  [
+   "Japan",
+   13
+  ],
+  [
+   "Kenya",
+   12
+  ],
+  [
+   "Brazil",
+   11
+  ],
+  [
+   "Switzerland",
+   7
+  ],
+  [
+   "Ukraine",
+   6
+  ],
+  [
+   "Hungary",
+   6
+  ],
+  [
+   "India",
+   6
+  ],
+  [
+   "Colombia",
+   4
+  ]
+ ],
+ "decades": [
+  [
+   "1600s",
+   1
+  ],
+  [
+   "1690s",
+   1
+  ],
+  [
+   "1800s",
+   1
+  ],
+  [
+   "1820s",
+   2
+  ],
+  [
+   "1830s",
+   7
+  ],
+  [
+   "1840s",
+   3
+  ],
+  [
+   "1850s",
+   6
+  ],
+  [
+   "1860s",
+   4
+  ],
+  [
+   "1870s",
+   11
+  ],
+  [
+   "1880s",
+   20
+  ],
+  [
+   "1890s",
+   32
+  ],
+  [
+   "1900s",
+   38
+  ],
+  [
+   "1910s",
+   40
+  ],
+  [
+   "1920s",
+   64
+  ],
+  [
+   "1930s",
+   74
+  ],
+  [
+   "1940s",
+   128
+  ],
+  [
+   "1950s",
+   283
+  ],
+  [
+   "1960s",
+   380
+  ],
+  [
+   "1970s",
+   255
+  ],
+  [
+   "1980s",
+   138
+  ],
+  [
+   "1990s",
+   197
+  ],
+  [
+   "2000s",
+   161
+  ],
+  [
+   "2010s",
+   79
+  ],
+  [
+   "2020s",
+   4
+  ]
+ ],
+ "top_founders": [
+  {
+   "founder": "English Squarehead group",
+   "country": "",
+   "summed": 412.2,
+   "lines": 2538,
+   "mean": 0.1624
+  },
+  {
+   "founder": "LV odessa",
+   "country": "",
+   "summed": 237.8,
+   "lines": 1948,
+   "mean": 0.1221
+  },
+  {
+   "founder": "LV-Pol",
+   "country": "",
+   "summed": 218.5,
+   "lines": 2193,
+   "mean": 0.0996
+  },
+  {
+   "founder": "Introduction-from-GBR",
+   "country": "",
+   "summed": 168.6,
+   "lines": 1679,
+   "mean": 0.1004
+  },
+  {
+   "founder": "LV-Rus",
+   "country": "",
+   "summed": 137.7,
+   "lines": 1672,
+   "mean": 0.0824
+  },
+  {
+   "founder": "LV Mediterranean",
+   "country": "",
+   "summed": 86.2,
+   "lines": 1178,
+   "mean": 0.0732
+  },
+  {
+   "founder": "LV-Eng",
+   "country": "",
+   "summed": 85.1,
+   "lines": 1517,
+   "mean": 0.0561
+  },
+  {
+   "founder": "LV-Saumur(1)",
+   "country": "",
+   "summed": 78.3,
+   "lines": 1473,
+   "mean": 0.0531
+  },
+  {
+   "founder": "LV-Ind",
+   "country": "",
+   "summed": 72.7,
+   "lines": 1352,
+   "mean": 0.0538
+  },
+  {
+   "founder": "LV-Saumur",
+   "country": "",
+   "summed": 69.9,
+   "lines": 962,
+   "mean": 0.0727
+  },
+  {
+   "founder": "LV Rieti",
+   "country": "",
+   "summed": 60.2,
+   "lines": 1685,
+   "mean": 0.0357
+  },
+  {
+   "founder": "LV England",
+   "country": "",
+   "summed": 50.6,
+   "lines": 1102,
+   "mean": 0.0459
+  },
+  {
+   "founder": "LV-Fukui",
+   "country": "",
+   "summed": 46.7,
+   "lines": 1049,
+   "mean": 0.0445
+  },
+  {
+   "founder": "LV-Scotland",
+   "country": "",
+   "summed": 32.6,
+   "lines": 795,
+   "mean": 0.041
+  },
+  {
+   "founder": "LV Kenya(1)",
+   "country": "",
+   "summed": 32.1,
+   "lines": 714,
+   "mean": 0.045
+  },
+  {
+   "founder": "LV Pal",
+   "country": "",
+   "summed": 31.7,
+   "lines": 797,
+   "mean": 0.0398
+  },
+  {
+   "founder": "LV-Skania",
+   "country": "",
+   "summed": 29.6,
+   "lines": 779,
+   "mean": 0.0381
+  },
+  {
+   "founder": "LV-Ita",
+   "country": "",
+   "summed": 29.2,
+   "lines": 1009,
+   "mean": 0.029
+  },
+  {
+   "founder": "LV-Mar",
+   "country": "",
+   "summed": 28.2,
+   "lines": 726,
+   "mean": 0.0389
+  },
+  {
+   "founder": "LV-Yaroslav,Rus",
+   "country": "",
+   "summed": 27.3,
+   "lines": 788,
+   "mean": 0.0347
+  },
+  {
+   "founder": "LV-Sahara",
+   "country": "",
+   "summed": 25.8,
+   "lines": 1113,
+   "mean": 0.0232
+  },
+  {
+   "founder": "Mindum",
+   "country": "",
+   "summed": 25.8,
+   "lines": 75,
+   "mean": 0.344
+  },
+  {
+   "founder": "LV-Fra(3)",
+   "country": "",
+   "summed": 24.9,
+   "lines": 397,
+   "mean": 0.0627
+  },
+  {
+   "founder": "Thatcher(2*)",
+   "country": "",
+   "summed": 23.0,
+   "lines": 781,
+   "mean": 0.0294
+  },
+  {
+   "founder": "LV-Saone(2)",
+   "country": "",
+   "summed": 22.6,
+   "lines": 668,
+   "mean": 0.0338
+  }
+ ],
+ "river_founders": [
+  "English Squarehead group",
+  "LV odessa",
+  "LV-Pol",
+  "Introduction-from-GBR",
+  "LV-Rus",
+  "LV Mediterranean",
+  "LV-Eng",
+  "LV-Saumur(1)",
+  "LV-Ind",
+  "LV-Saumur"
+ ],
+ "n_conflicting_rows": 9,
+ "n_cycles_dropped": 0,
+ "n_aliases": 123,
+ "source": "NIAB wheat pedigree (Fradgley, figshare doi:10.6084/m9.figshare.11522520), an edited and extended version of the pedigree published with Fradgley et al. 2019, PLoS Biology 17:e3000071"
+}

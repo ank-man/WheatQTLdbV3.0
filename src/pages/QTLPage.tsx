@@ -2,6 +2,7 @@ import { ColumnDef } from '@tanstack/react-table'
 import PutativeCell from '../components/PutativeCell'
 import PageHero from '../components/PageHero'
 import DataTable from '../components/DataTable'
+import { LocusLink } from '../components/LocusCard'
 import AsyncBoundary from '../components/AsyncBoundary'
 import GlossaryHeader from '../components/GlossaryHeader'
 import MarkerCell from '../components/MarkerCell'
@@ -13,7 +14,7 @@ import { QTLRecord } from '../lib/types'
 import { referenceUrl } from '../lib/externalLinks'
 
 const columns: ColumnDef<QTLRecord, any>[] = [
-  { accessorKey: 'id', header: 'ID' },
+  { accessorKey: 'id', header: 'ID', cell: ({ getValue }) => <LocusLink id={String(getValue())} /> },
   { accessorKey: 'species', header: 'Species' },
   { accessorKey: 'trait', header: () => <GlossaryHeader label="Trait" term="trait" /> },
   { accessorKey: 'parameter', header: () => <GlossaryHeader label="Parameter" term="parameter" /> },

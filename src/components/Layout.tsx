@@ -2,6 +2,7 @@ import { ReactNode, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { Menu, X, Search } from 'lucide-react'
 import { ExprDialogHost } from './ExprProfile'
+import { LocusDialogHost } from './LocusCard'
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -12,6 +13,7 @@ const NAV = [
   { to: '/search', label: 'Search' },
   { to: '/hotspots', label: 'Hotspots' },
   { to: '/pangenome', label: 'Pangenome' },
+  { to: '/pedigree', label: 'Pedigree' },
   { to: '/data/linkage-maps', label: 'Linkage maps' },
   { to: '/publications', label: 'Publications' },
   { to: '/news', label: 'News' },
@@ -83,6 +85,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">{children}</main>
       <ExprDialogHost />
+      <LocusDialogHost />
 
       <footer className="footer-dark mt-16 bg-[#0d2818] pt-12 text-sm text-green-50/80">
         <div className="-mt-12 mb-10 h-1 bg-gradient-to-r from-green-800 via-amber-400 to-green-700" />

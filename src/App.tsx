@@ -17,6 +17,7 @@ import MultiTraitQTLPage from './pages/MultiTraitQTLPage'
 import MetaQTLPage from './pages/MetaQTLPage'
 import HotspotsPage from './pages/HotspotsPage'
 import PangenomePage from './pages/PangenomePage'
+import PedigreePage from './pages/PedigreePage'
 import Map from './pages/Map'
 import EpistaticPage from './pages/EpistaticPage'
 import CandidateGenesPage from './pages/CandidateGenesPage'
@@ -45,6 +46,7 @@ export default function App() {
         <Route path="/data/metaqtl" element={<MetaQTLPage />} />
         <Route path="/hotspots" element={<HotspotsPage />} />
         <Route path="/pangenome" element={<PangenomePage />} />
+        <Route path="/pedigree" element={<PedigreePage />} />
         <Route path="/map" element={<Map />} />
         <Route path="/data/linkage-maps" element={<LinkageMapsPage />} />
         <Route path="/data/epistatic" element={<EpistaticPage />} />

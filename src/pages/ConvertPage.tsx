@@ -20,9 +20,11 @@ function parseLine(line: string): { chr: string; start: number; end: number } | 
 /** Convert positions and intervals between Chinese Spring reference assemblies. */
 export default function ConvertPage() {
   const [manifest, setManifest] = useState<LiftoverManifest | null | undefined>(undefined)
-  const [from, setFrom] = useState('IWGSC RefSeq v2.1')
+  const [from, setFrom] = useState(() => new URLSearchParams(window.location.search).get('from') || 'IWGSC RefSeq v2.1')
   const [to, setTo] = useState('IWGSC RefSeq v1.0')
-  const [text, setText] = useState('5A:587000000-589000000\n3B:12.5-14 Mb\n7D 600000000')
+  // A record card can hand us its interval: ?region=5A:587000000-589000000
+  const [text, setText] = useState(() => new URLSearchParams(window.location.search).get('region')
+    || '5A:587000000-589000000\n3B:12.5-14 Mb\n7D 600000000')
   const [rows, setRows] = useState<Out[]>([])
   const [busy, setBusy] = useState(false)
   useEffect(() => { liftoverManifest().then(setManifest) }, [])
