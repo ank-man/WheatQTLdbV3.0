@@ -1,10 +1,12 @@
 import { ReactNode, useState } from 'react'
 import { NavLink, Link, useLocation } from 'react-router-dom'
-import { Menu, X, Search } from 'lucide-react'
+import { Menu, X, Search, ChevronDown } from 'lucide-react'
 import { ExprDialogHost } from './ExprProfile'
 import { LocusDialogHost } from './LocusCard'
 
-const NAV = [
+// The bar holds the nine pages people open daily; the rest live under "More", so the row
+// cannot overflow on a laptop screen. The phone menu still lists all of them.
+const MAIN: { to: string; label: string; end?: boolean }[] = [
   { to: '/', label: 'Home', end: true },
   { to: '/about', label: 'About' },
   { to: '/statistics', label: 'Statistics' },
@@ -14,6 +16,8 @@ const NAV = [
   { to: '/hotspots', label: 'Hotspots' },
   { to: '/pangenome', label: 'Pangenome' },
   { to: '/pedigree', label: 'Pedigree' },
+]
+const MORE: { to: string; label: string; end?: boolean }[] = [
   { to: '/data/linkage-maps', label: 'Linkage maps' },
   { to: '/publications', label: 'Publications' },
   { to: '/news', label: 'News' },
@@ -21,11 +25,17 @@ const NAV = [
   { to: '/team', label: 'Team' },
   { to: '/contact', label: 'Contact' },
 ]
+const NAV = [
+  ...MAIN,
+  ...MORE,
+]
 
 export default function Layout({ children }: { children: ReactNode }) {
   // Linkage maps sits under /data but has its own tab, so only that tab lights up.
-  const underOwnTab = useLocation().pathname.startsWith('/data/linkage-maps')
+  const { pathname } = useLocation()
+  const underOwnTab = pathname.startsWith('/data/linkage-maps')
   const [open, setOpen] = useState(false)
+  const [more, setMore] = useState(false)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -39,8 +49,8 @@ export default function Layout({ children }: { children: ReactNode }) {
               <div className="mt-1 text-[9.5px] font-medium uppercase tracking-[0.22em] text-wheat-500">v3.0 · curated wheat QTL</div>
             </div>
           </Link>
-          <nav className="hidden items-center gap-0.5 lg:flex xl:gap-1">
-            {NAV.map((n) => (
+          <nav className="hidden min-w-0 items-center gap-0.5 lg:flex xl:gap-1">
+            {MAIN.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
@@ -50,6 +60,31 @@ export default function Layout({ children }: { children: ReactNode }) {
                 {n.label}
               </NavLink>
             ))}
+            <div className="relative" onMouseLeave={() => setMore(false)}>
+              <button
+                type="button"
+                onClick={() => setMore((v) => !v)}
+                className={`nav-link inline-flex items-center gap-1 ${MORE.some((n) => pathname.startsWith(n.to)) ? 'nav-link-active' : ''}`}
+                aria-haspopup="menu"
+                aria-expanded={more}
+              >
+                More <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+              {more && (
+                <div className="absolute right-0 top-full z-40 w-48 rounded-xl border border-wheat-200 bg-white py-1 shadow-lg" role="menu">
+                  {MORE.map((n) => (
+                    <NavLink
+                      key={n.to}
+                      to={n.to}
+                      onClick={() => setMore(false)}
+                      className={({ isActive }) => `block px-3 py-1.5 text-sm ${isActive ? 'font-semibold text-green-800' : 'text-wheat-700'} hover:bg-wheat-50`}
+                    >
+                      {n.label}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/search" className="hidden h-9 w-9 items-center justify-center rounded-full border border-wheat-200 text-wheat-600 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800 lg:inline-flex" title="Search" aria-label="Search">
