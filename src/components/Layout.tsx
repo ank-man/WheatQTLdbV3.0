@@ -4,38 +4,65 @@ import { Menu, X, Search, ChevronDown } from 'lucide-react'
 import { ExprDialogHost } from './ExprProfile'
 import { LocusDialogHost } from './LocusCard'
 
-// The bar holds the nine pages people open daily; the rest live under "More", so the row
-// cannot overflow on a laptop screen. The phone menu still lists all of them.
-const MAIN: { to: string; label: string; end?: boolean }[] = [
+// Every page is reachable from the bar: the ones people open daily sit in it, and the rest are
+// grouped under the heading they belong to, so the row cannot overflow on a laptop screen. The
+// phone menu still lists all of them flat.
+type Item = { to: string; label: string; end?: boolean }
+type Group = { label: string; items: Item[] }
+
+const MAIN: Item[] = [
   { to: '/', label: 'Home', end: true },
-  { to: '/about', label: 'About' },
-  { to: '/statistics', label: 'Statistics' },
-  { to: '/map', label: 'Map' },
-  { to: '/data', label: 'Data' },
   { to: '/search', label: 'Search' },
+  { to: '/map', label: 'Map' },
   { to: '/hotspots', label: 'Hotspots' },
-  { to: '/pangenome', label: 'Pangenome' },
   { to: '/pedigree', label: 'Pedigree' },
+  { to: '/pangenome', label: 'Pangenome' },
 ]
-const MORE: { to: string; label: string; end?: boolean }[] = [
-  { to: '/data/linkage-maps', label: 'Linkage maps' },
-  { to: '/publications', label: 'Publications' },
-  { to: '/news', label: 'News' },
-  { to: '/tutorial', label: 'Tutorial' },
-  { to: '/team', label: 'Team' },
-  { to: '/contact', label: 'Contact' },
+const GROUPS: Group[] = [
+  {
+    label: 'Data',
+    items: [
+      { to: '/data', label: 'All data tables' },
+      { to: '/data/qtl', label: 'QTL and MTA' },
+      { to: '/data/metaqtl', label: 'Meta-QTL' },
+      { to: '/data/multi-trait', label: 'Multi-trait loci' },
+      { to: '/data/epistatic', label: 'Epistatic pairs' },
+      { to: '/data/candidate-genes', label: 'Candidate genes' },
+      { to: '/data/linkage-maps', label: 'Linkage maps' },
+      { to: '/expression', label: 'Expression' },
+    ],
+  },
+  {
+    label: 'Tools',
+    items: [
+      { to: '/convert', label: 'Convert coordinates' },
+      { to: '/statistics', label: 'Statistics' },
+      { to: '/downloads', label: 'Downloads' },
+      { to: '/publications', label: 'Publications' },
+    ],
+  },
+  {
+    label: 'About',
+    items: [
+      { to: '/about', label: 'About the database' },
+      { to: '/tutorial', label: 'Tutorial' },
+      { to: '/faq', label: 'FAQ and methods' },
+      { to: '/links', label: 'Useful links' },
+      { to: '/news', label: 'News' },
+      { to: '/team', label: 'Team' },
+      { to: '/credits', label: 'Credits' },
+      { to: '/contact', label: 'Contact' },
+    ],
+  },
 ]
-const NAV = [
-  ...MAIN,
-  ...MORE,
-]
+const NAV: Item[] = [...MAIN, ...GROUPS.flatMap((g) => g.items)]
 
 export default function Layout({ children }: { children: ReactNode }) {
   // Linkage maps sits under /data but has its own tab, so only that tab lights up.
   const { pathname } = useLocation()
   const underOwnTab = pathname.startsWith('/data/linkage-maps')
   const [open, setOpen] = useState(false)
-  const [more, setMore] = useState(false)
+  const [open2, setOpen2] = useState<string | null>(null)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -60,31 +87,37 @@ export default function Layout({ children }: { children: ReactNode }) {
                 {n.label}
               </NavLink>
             ))}
-            <div className="relative" onMouseLeave={() => setMore(false)}>
-              <button
-                type="button"
-                onClick={() => setMore((v) => !v)}
-                className={`nav-link inline-flex items-center gap-1 ${MORE.some((n) => pathname.startsWith(n.to)) ? 'nav-link-active' : ''}`}
-                aria-haspopup="menu"
-                aria-expanded={more}
-              >
-                More <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-              {more && (
-                <div className="absolute right-0 top-full z-40 w-48 rounded-xl border border-wheat-200 bg-white py-1 shadow-lg" role="menu">
-                  {MORE.map((n) => (
-                    <NavLink
-                      key={n.to}
-                      to={n.to}
-                      onClick={() => setMore(false)}
-                      className={({ isActive }) => `block px-3 py-1.5 text-sm ${isActive ? 'font-semibold text-green-800' : 'text-wheat-700'} hover:bg-wheat-50`}
-                    >
-                      {n.label}
-                    </NavLink>
-                  ))}
+            {GROUPS.map((g) => {
+              const active = g.items.some((n) => pathname === n.to || (n.to !== '/' && pathname.startsWith(n.to + '/')))
+              return (
+                <div key={g.label} className="relative" onMouseLeave={() => setOpen2(null)}>
+                  <button
+                    type="button"
+                    onClick={() => setOpen2(open2 === g.label ? null : g.label)}
+                    className={`nav-link inline-flex items-center gap-1 ${active ? 'nav-link-active' : ''}`}
+                    aria-haspopup="menu"
+                    aria-expanded={open2 === g.label}
+                  >
+                    {g.label} <ChevronDown className="h-3.5 w-3.5" />
+                  </button>
+                  {open2 === g.label && (
+                    <div className="absolute right-0 top-full z-40 w-56 rounded-xl border border-wheat-200 bg-white py-1 shadow-lg" role="menu">
+                      {g.items.map((n) => (
+                        <NavLink
+                          key={n.to}
+                          to={n.to}
+                          end={n.end}
+                          onClick={() => setOpen2(null)}
+                          className={({ isActive }) => `block px-3 py-1.5 text-sm ${isActive ? 'font-semibold text-green-800' : 'text-wheat-700'} hover:bg-wheat-50`}
+                        >
+                          {n.label}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              )
+            })}
           </nav>
           <div className="flex items-center gap-2">
             <Link to="/search" className="hidden h-9 w-9 items-center justify-center rounded-full border border-wheat-200 text-wheat-600 transition hover:border-green-300 hover:bg-green-50 hover:text-green-800 lg:inline-flex" title="Search" aria-label="Search">
